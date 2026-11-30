@@ -9,7 +9,7 @@ API: [corp_backend](https://github.com/okhmadjonov/corp_backend) — avval u ish
 
 ```bash
 npm install
-cp .env.example .env      # VITE_API_URL=http://localhost:8000
+cp .env.example .env      # VITE_API_URL=http://localhost:8001 (corp_drf_backend)
 npm run dev               # http://localhost:5000
 ```
 
