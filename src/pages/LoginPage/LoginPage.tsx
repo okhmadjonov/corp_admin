@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { isAxiosError } from "axios";
 import { FullPageLoader } from "@/components/FullPageLoader/FullPageLoader";
@@ -7,7 +7,6 @@ import { Spinner } from "@/components/Spinner/Spinner";
 import { useAuth } from "@/features/auth/useAuth";
 import { getErrorMessage } from "@/utils/errors";
 import { useDocumentTitle } from "@/utils/useDocumentTitle";
-import icon from "@/assets/icon-white.svg";
 import styles from "./LoginPage.module.scss";
 
 export default function LoginPage() {
@@ -24,20 +23,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [capsLock, setCapsLock] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const passwordRef = useRef<HTMLInputElement>(null);
+  const [capsLock, setCapsLock] = useState(false);
 
   if (loading) return <FullPageLoader />; // cookie'dagi sessiya tekshirilmoqda
   if (user) return <Navigate to={from} replace />;
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    // login kiritilib Enter bosilsa — parolga o'tadi
-    if (!password) {
-      passwordRef.current?.focus();
-      return;
-    }
     setError("");
     setSubmitting(true);
     try {
@@ -56,88 +49,71 @@ export default function LoginPage() {
     }
   };
 
-  const ready = loginValue.trim().length > 0 && password.length > 0;
-
   return (
     <div className={styles.page}>
-      <div className={styles.glow} aria-hidden="true" />
+      <form className={styles.card} onSubmit={onSubmit}>
+        <div className={styles.head}>
+          <h1 className={styles.title}>Kirish</h1>
+          <p className={styles.subtitle}>Admin panel akkauntingizga kiring</p>
+        </div>
 
-      <main className={styles.center}>
-        <img src={icon} alt="sololearn.uz" className={styles.logo} />
-        <h1 className={styles.title}>Admin panelga kirish</h1>
-        <p className={styles.subtitle}>
-          Katalogni boshqarish uchun xodim
-          <br />
-          login va parolingizni kiriting.
-        </p>
-
-        <form className={styles.form} onSubmit={onSubmit}>
+        <label className={styles.field}>
+          <span>Login</span>
           <input
             className={styles.input}
             value={loginValue}
             onChange={(e) => setLoginValue(e.target.value)}
-            placeholder="Login"
-            aria-label="Login"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
             autoFocus
             required
           />
+        </label>
 
-          <div className={styles.passwordRow}>
+        <label className={styles.field}>
+          <span>Parol</span>
+          <span className={styles.passwordWrap}>
             <input
-              ref={passwordRef}
-              className={styles.input}
+              className={`${styles.input} ${styles.passwordInput}`}
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyUp={(e) => setCapsLock(e.getModifierState("CapsLock"))}
               onBlur={() => setCapsLock(false)}
-              placeholder="Parol"
-              aria-label="Parol"
               autoComplete="current-password"
               required
             />
             <button
               type="button"
               className={styles.eye}
-              onClick={() => {
-                setShowPassword((v) => !v);
-                passwordRef.current?.focus();
-              }}
+              onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? "Parolni yashirish" : "Parolni ko'rsatish"}
               aria-pressed={showPassword}
               title={showPassword ? "Yashirish" : "Ko'rsatish"}
             >
-              <Icon name={showPassword ? "eyeOff" : "eye"} size={16} />
+              <Icon name={showPassword ? "eyeOff" : "eye"} size={18} />
             </button>
-            <button
-              type="submit"
-              className={`${styles.submit} ${ready ? styles.submitReady : ""}`}
-              disabled={submitting}
-              aria-label="Kirish"
-              title="Kirish"
-            >
-              {submitting ? <Spinner size={14} /> : <Icon name="arrowLeft" size={16} className={styles.arrow} />}
-            </button>
+          </span>
+          {capsLock && <small className={styles.caps}>Caps Lock yoqilgan</small>}
+        </label>
+
+        {error && (
+          <div className={styles.error} role="alert">
+            <Icon name="alert" size={17} />
+            {error}
           </div>
+        )}
 
-          {capsLock && <p className={styles.notice}>Caps Lock yoqilgan</p>}
-          {error && (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          )}
-        </form>
-      </main>
+        <button type="submit" className={styles.submit} disabled={submitting}>
+          {submitting && <Spinner size={16} />}
+          {submitting ? "Kirilmoqda..." : "Kirish"}
+        </button>
 
-      <footer className={styles.footer}>
-        <span className={styles.line} aria-hidden="true" />
-        <p>
-          Akkauntingiz yo'qmi? <span>Super admin bilan bog'laning.</span>
+        <p className={styles.note}>
+          Akkauntingiz yo'qmi? <b>Super admin bilan bog'laning.</b>
         </p>
-      </footer>
+      </form>
     </div>
   );
 }
