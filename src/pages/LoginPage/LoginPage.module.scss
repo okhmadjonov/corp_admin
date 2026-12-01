@@ -1,159 +1,266 @@
 @use "@/styles/variables" as *;
 
+// Kirish sahifasi tema'dan qat'i nazar doim qorong'i
+
 .page {
-  display: grid;
-  grid-template-columns: minmax(360px, 0.9fr) 1.1fr;
-  min-height: 100vh;
-
-  @include md-down {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ---------- chap: brend ---------- */
-
-.brand {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
-  padding: 40px 48px;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
-  color: #c9cfda;
+  color: #e7e7ea;
+  background: #000;
+  color-scheme: dark;
+}
+
+// markazdagi yumshoq yorug'lik
+.glow {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: min(900px, 140vw);
+  height: 560px;
   background:
-    radial-gradient(circle at 15% 20%, rgb(77 124 245 / 22%), transparent 45%),
-    radial-gradient(circle at 85% 90%, rgb(109 79 224 / 18%), transparent 40%),
-    var(--sidebar-bg);
-
-  @include md-down {
-    display: none;
-  }
+    radial-gradient(closest-side at 38% 45%, rgb(150 140 255 / 9%), transparent),
+    radial-gradient(closest-side at 64% 52%, rgb(255 170 120 / 7%), transparent),
+    radial-gradient(closest-side, rgb(255 255 255 / 6%), transparent);
+  filter: blur(20px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: breathe 8s ease-in-out infinite;
 }
 
-.brandLogo {
-  height: 36px;
-  width: auto;
-  align-self: flex-start;
-}
-
-.brandBody {
-  max-width: 420px;
-
-  h2 {
-    font-size: 28px;
-    font-weight: 650;
-    line-height: 1.2;
-    color: #fff;
-  }
-
-  p {
-    margin-top: 10px;
-    font-size: 15px;
-    color: #9aa3b5;
-  }
-
-  ul {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin: 28px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-
-    span {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      flex-shrink: 0;
-      color: #8fb0ff;
-      background: rgb(255 255 255 / 6%);
-      border: 1px solid rgb(255 255 255 / 8%);
-      border-radius: var(--radius);
-    }
-  }
-}
-
-.brandFoot {
-  font-size: 12.5px;
-  color: #6f788b;
-}
-
-/* ---------- o'ng: forma ---------- */
-
-.formSide {
+.center {
+  position: relative;
   display: flex;
+  flex: 1;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 32px 20px;
-  background: var(--bg);
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  width: 100%;
-  max-width: 400px;
-  padding: 36px 32px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-
-  @include sm-down {
-    padding: 28px 20px;
-  }
+  padding: 48px 20px 24px;
+  text-align: center;
+  animation: rise 0.5s ease-out;
 }
 
 .logo {
-  display: none;
-  height: 34px;
-  width: auto;
-  align-self: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 22px;
+  border-radius: 10px;
+  opacity: 0.92;
+}
 
-  @include md-down {
-    display: block;
+.title {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: transparent;
+  background: linear-gradient(90deg, #b9b4ff 0%, #d9c7f2 45%, #f3b38c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  @include sm-down {
+    font-size: 23px;
   }
 }
 
-:global([data-theme="dark"]) .logo {
-  content: url("@/assets/logo-white.svg");
+.subtitle {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #85858d;
 }
 
-.heading {
-  h1 {
-    font-size: 21px;
-    font-weight: 650;
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+  margin-top: 28px;
+}
+
+.input {
+  width: 100%;
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  font-size: 13.5px !important;
+  color: #f2f2f4 !important;
+  background: rgb(255 255 255 / 6%) !important;
+  border: 1px solid rgb(255 255 255 / 8%) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  caret-color: #8f8cff;
+  transition:
+    border-color 0.2s,
+    background 0.2s !important;
+
+  &::placeholder {
+    color: #6b6b74 !important;
   }
 
-  p {
-    margin-top: 4px;
-    font-size: 14px;
-    color: var(--muted);
+  &:hover {
+    border-color: rgb(255 255 255 / 14%) !important;
+  }
+
+  &:focus {
+    background: rgb(255 255 255 / 8%) !important;
+    border-color: rgb(185 180 255 / 45%) !important;
+  }
+
+  // brauzer avto-to'ldirganda oq fon chiqmasin
+  &:-webkit-autofill {
+    -webkit-text-fill-color: #f2f2f4;
+    -webkit-box-shadow: 0 0 0 40px #141416 inset !important;
+  }
+
+  @include sm-down {
+    font-size: 16px !important; // iOS kattalashtirmasin
+  }
+}
+
+.passwordRow {
+  position: relative;
+
+  .input {
+    padding-right: 76px !important;
+  }
+}
+
+// parolni ko'rsatish/yashirish (strelka tugmasidan chapda)
+.eye {
+  position: absolute;
+  top: 50%;
+  right: 40px;
+  display: inline-flex;
+  padding: 5px;
+  color: #6f6f78;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover,
+  &[aria-pressed="true"] {
+    color: #d9d7ff;
+  }
+
+  &:focus-visible {
+    color: #fff;
+    box-shadow: 0 0 0 2px rgb(185 180 255 / 45%);
   }
 }
 
 .submit {
-  height: 44px;
-  margin-top: 4px;
-  font-size: 15px;
-}
-
-.note {
-  display: flex;
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: #9a9aa3;
+  background: none;
+  border: 1.5px solid #5a5a63;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    color: #fff;
+    border-color: #c9c6ff;
+    box-shadow: none;
+  }
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+.submitReady {
+  color: #000;
+  background: #e9e8ff;
+  border-color: #e9e8ff;
+
+  &:hover:not(:disabled) {
+    color: #000;
+    background: #fff;
+    border-color: #fff;
+  }
+}
+
+// strelka o'ngga
+.arrow {
+  transform: rotate(180deg);
+}
+
+.notice,
+.error {
   font-size: 12.5px;
-  color: var(--muted);
+}
+
+.notice {
+  color: #d9a86a;
+}
+
+.error {
+  color: #ff8f84;
+  animation: shake 0.35s ease-in-out;
+}
+
+.footer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 0 20px max(28px, env(safe-area-inset-bottom));
+
+  p {
+    font-size: 13px;
+    color: #6f6f78;
+  }
+
+  span:not(.line) {
+    color: #d4d4d8;
+  }
+}
+
+.line {
+  width: min(320px, 80vw);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 10%), transparent);
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.75;
+    transform: translateX(-50%) scale(1.04);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
 }
