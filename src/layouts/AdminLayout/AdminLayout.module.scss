@@ -1,66 +1,255 @@
 @use "@/styles/variables" as *;
 
 .shell {
+  --sidebar-w: #{$sidebar-width};
+
   display: flex;
   min-height: 100vh;
 }
 
+.collapsed {
+  --sidebar-w: #{$sidebar-collapsed};
+}
+
+.skip {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 400;
+  padding: 8px 14px;
+  color: #fff;
+  background: var(--primary);
+  border-radius: var(--radius);
+
+  &:focus {
+    top: 12px;
+  }
+}
+
+/* ---------- yon panel ---------- */
+
 .sidebar {
   position: sticky;
   top: 0;
-  align-self: flex-start;
-  width: $sidebar-width;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-w);
   height: 100vh;
   flex-shrink: 0;
-  padding: 20px 12px;
-  background: $color-surface;
-  border-right: 1px solid $color-border;
+  color: var(--sidebar-text);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  transition: width 0.2s ease;
+
+  @include md-down {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(290px, 86vw);
+    height: auto;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+  }
+}
+
+.open {
+  @include md-down {
+    transform: none;
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+.backdrop {
+  display: none;
+
+  @include md-down {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    display: block;
+    background: rgb(8 12 20 / 55%);
+    animation: fade 0.2s ease-out;
+  }
 }
 
 .brand {
-  padding: 0 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: $topbar-height;
+  padding: 0 18px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--sidebar-border);
+}
 
-  img {
-    display: block;
-    width: 100%;
-    max-width: 170px;
-    height: auto;
+.logoFull {
+  display: block;
+  height: 30px;
+  width: auto;
+}
+
+.logoIcon {
+  display: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.drawerClose {
+  display: none;
+  padding: 6px;
+  color: var(--sidebar-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    color: #fff;
+    background: var(--sidebar-hover);
   }
 
-  span {
-    display: block;
-    margin-top: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    color: $color-muted;
-    text-transform: uppercase;
+  @include md-down {
+    display: inline-flex;
   }
 }
 
 .nav {
+  flex: 1;
+  padding: 12px 10px;
+  overflow-y: auto;
+}
+
+.group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
+
+  & + & {
+    margin-top: 16px;
+  }
+}
+
+.groupTitle {
+  padding: 4px 10px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sidebar-muted);
 }
 
 .link {
-  padding: 10px 12px;
-  color: $color-text;
-  text-decoration: none;
-  border-radius: $radius;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
   font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  color: var(--sidebar-text);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    color 0.12s;
+
+  svg {
+    flex-shrink: 0;
+    color: var(--sidebar-muted);
+    transition: color 0.12s;
+  }
 
   &:hover {
-    background: $color-bg;
+    color: #fff;
+    background: var(--sidebar-hover);
+
+    svg {
+      color: #fff;
+    }
   }
 }
 
 .active {
-  color: $color-primary;
-  background: rgba($color-primary, 0.1);
-  font-weight: 600;
+  color: #fff;
+  background: var(--sidebar-active);
+
+  svg {
+    color: #8fb0ff;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: -10px;
+    width: 3px;
+    background: #6e95ff;
+    border-radius: 0 3px 3px 0;
+  }
 }
+
+.linkText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sidebarFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border-top: 1px solid var(--sidebar-border);
+}
+
+.collapseBtn {
+  @include md-down {
+    display: none;
+  }
+}
+
+/* yig'ilgan holat (faqat kompyuterda) */
+@media (min-width: #{$bp-md + 1}) {
+  .collapsed {
+    .logoFull,
+    .groupTitle,
+    .linkText {
+      display: none;
+    }
+
+    .logoIcon {
+      display: block;
+    }
+
+    .brand {
+      justify-content: center;
+      padding: 0;
+    }
+
+    .link {
+      justify-content: center;
+      padding: 0;
+    }
+
+    .group + .group {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--sidebar-border);
+    }
+  }
+}
+
+/* ---------- asosiy qism ---------- */
 
 .main {
   flex: 1;
@@ -70,28 +259,172 @@
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
-  padding: 12px 24px;
-  background: $color-surface;
-  border-bottom: 1px solid $color-border;
+  gap: 8px;
+  height: $topbar-height;
+  padding: 0 24px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: saturate(1.4) blur(8px);
+
+  @include sm-down {
+    padding: 0 12px;
+  }
 }
 
-.user {
+.topbarSpacer {
+  flex: 1;
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: var(--text-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+    background: var(--surface-3);
+  }
+}
+
+.burger {
+  display: none;
+
+  @include md-down {
+    display: inline-flex;
+    margin-left: -6px;
+  }
+}
+
+.createBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--primary-hover);
+  }
+
+  @include sm-down {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+
+    span {
+      display: none;
+    }
+  }
+}
+
+.userBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 8px 0 6px;
+  margin-left: 4px;
+  color: var(--text);
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background: var(--surface-3);
+  }
+}
+
+.userText {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  font-size: 14px;
-  line-height: 1.3;
+  line-height: 1.25;
+
+  strong {
+    max-width: 160px;
+    overflow: hidden;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 
   span {
     font-size: 12px;
-    color: $color-muted;
+    color: var(--muted);
+  }
+
+  @include sm-down {
+    display: none;
+  }
+}
+
+.userChevron {
+  color: var(--muted);
+
+  @include sm-down {
+    display: none;
+  }
+}
+
+.menuUser {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+
+  strong {
+    font-size: 14px;
+  }
+
+  span {
+    font-size: 12.5px;
+    color: var(--muted);
   }
 }
 
 .content {
-  padding: 24px;
+  width: 100%;
+  max-width: $content-max;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+
+  &:focus {
+    outline: none;
+  }
+
+  @include lg-down {
+    padding: 24px 24px 40px;
+  }
+
+  @include sm-down {
+    padding: 18px 14px 32px;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }

@@ -1,80 +1,81 @@
 @use "@/styles/variables" as *;
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
+.segment {
+  display: inline-flex;
+  max-width: 100%;
+  margin-bottom: 14px;
+  padding: 3px;
+  overflow-x: auto;
+  background: var(--surface-3);
+  border-radius: var(--radius);
+  scrollbar-width: none;
 
-.heading {
-  margin: 0;
-  font-size: 22px;
-}
+  button {
+    padding: 6px 14px;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
 
-.total {
-  margin-left: 12px;
-  font-size: 14px;
-  font-weight: 400;
-  color: $color-muted;
-}
+    &:hover {
+      color: var(--text);
+    }
+  }
 
-.filters {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.search,
-.select {
-  padding: 10px 12px;
-  font-size: 14px;
-  background: #fff;
-  border: 1px solid $color-border;
-  border-radius: $radius;
-
-  &:focus {
-    outline: 2px solid rgba($color-primary, 0.3);
-    border-color: $color-primary;
+  .segOn {
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
   }
 }
 
-.search {
-  width: 100%;
-  max-width: 320px;
-}
-
-.rowActions {
+.user {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
-.badge {
-  padding: 3px 8px;
-  font-size: 12px;
+.userText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+  text-align: left;
+
+  strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  > span {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+}
+
+.me {
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
+  color: var(--success);
+  background: var(--success-soft);
   border-radius: 999px;
 }
 
-.role_super_admin {
-  color: #7c3aed;
-  background: rgba(#7c3aed, 0.12);
+.muted {
+  font-size: 13px;
+  color: var(--muted);
 }
 
-.role_operator {
-  color: $color-primary;
-  background: rgba($color-primary, 0.12);
-}
-
-.role_user {
-  color: $color-muted;
-  background: $color-bg;
-}
-
-.error {
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  font-size: 14px;
-  color: $color-danger;
-  background: rgba($color-danger, 0.08);
-  border-radius: $radius;
+.alert {
+  margin-bottom: 14px;
 }

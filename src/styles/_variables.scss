@@ -1,12 +1,34 @@
-$color-primary: #2f6fed;
-$color-primary-dark: #1f56c4;
-$color-danger: #d93025;
-$color-success: #1e8e3e;
-$color-bg: #f4f6fa;
-$color-surface: #ffffff;
-$color-text: #1f2937;
-$color-muted: #6b7280;
-$color-border: #e5e7eb;
+// Ranglar CSS o'zgaruvchilarida (global.scss) — yorug'/qorong'i tema shu yerdan almashadi.
+// SCSS faqat o'lchamlar va breakpoint'lar uchun.
 
-$radius: 8px;
-$sidebar-width: 240px;
+$sidebar-width: 252px;
+$sidebar-collapsed: 72px;
+$topbar-height: 60px;
+$content-max: 1280px;
+
+$bp-lg: 1100px; // yon panel yig'iladi
+$bp-md: 900px; // yon panel "drawer" bo'ladi, formalar bir ustun
+$bp-sm: 640px; // jadval kartochkalarga aylanadi
+
+@mixin lg-down {
+  @media (max-width: $bp-lg) {
+    @content;
+  }
+}
+
+@mixin md-down {
+  @media (max-width: $bp-md) {
+    @content;
+  }
+}
+
+@mixin sm-down {
+  @media (max-width: $bp-sm) {
+    @content;
+  }
+}
+
+@mixin focus-ring {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

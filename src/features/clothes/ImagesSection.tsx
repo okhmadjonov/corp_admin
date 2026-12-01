@@ -1,12 +1,16 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/Button/Button";
-import { Modal } from "@/components/Modal/Modal";
 import { clothesApi } from "@/api/clothes";
 import { uploadsApi } from "@/api/uploads";
+import { Alert } from "@/components/Alert/Alert";
+import { Card } from "@/components/Card/Card";
+import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
+import { Dropzone } from "@/components/Dropzone/Dropzone";
+import { ImageGrid, type GridImage } from "@/components/ImageGrid/ImageGrid";
+import { useToast } from "@/components/Toast/toast";
 import type { ClothesImage } from "@/types/clothes";
 import { getErrorMessage } from "@/utils/errors";
-import { mediaUrl } from "@/utils/media";
+import { useUploadBatch } from "@/utils/useUploadBatch";
 import styles from "./Sections.module.scss";
 
 interface Props {
@@ -18,32 +22,29 @@ const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 
 export function ImagesSection({ clothesId, images }: Props) {
   const qc = useQueryClient();
-  const fileRef = useRef<HTMLInputElement>(null);
+  const toast = useToast();
   const [localError, setLocalError] = useState("");
   const [deleting, setDeleting] = useState<ClothesImage | null>(null);
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["clothes"] });
 
   const sorted = [...images].sort(
-    (a, b) =>
-      Number(b.is_main) - Number(a.is_main) ||
-      a.sort_order - b.sort_order ||
-      a.id - b.id,
+    (a, b) => Number(b.is_main) - Number(a.is_main) || a.sort_order - b.sort_order || a.id - b.id,
   );
 
-  const upload = useMutation({
-    mutationFn: async (files: File[]) => {
-      for (const [i, file] of files.entries()) {
-        const uploaded = await uploadsApi.upload(file);
-        await clothesApi.addImage(clothesId, {
-          url: uploaded.url,
-          sort_order: images.length + i,
-          is_main: images.length === 0 && i === 0,
-        });
-      }
+  const batch = useUploadBatch(
+    async (file, firstSuccess, index) => {
+      const uploaded = await uploadsApi.upload(file);
+      await clothesApi.addImage(clothesId, {
+        url: uploaded.url,
+        sort_order: images.length + index,
+        // birinchi yuklangan rasm avtomatik asosiy bo'ladi
+        is_main: images.length === 0 && firstSuccess,
+      });
     },
-    onSettled: refresh,
-  });
+    refresh,
+    "rasm",
+  );
 
   const makeMain = useMutation({
     mutationFn: (img: ClothesImage) =>
@@ -52,122 +53,97 @@ export function ImagesSection({ clothesId, images }: Props) {
         sort_order: img.sort_order,
         is_main: true,
       }),
-    onSuccess: refresh,
+    onSuccess: () => {
+      refresh();
+      toast.success("Asosiy rasm o'zgartirildi");
+    },
   });
 
   const remove = useMutation({
     mutationFn: (id: number) => clothesApi.removeImage(clothesId, id),
     onSuccess: () => {
       refresh();
+      toast.success("Rasm o'chirildi");
       setDeleting(null);
     },
   });
 
-  const onPick = (e: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
-    e.target.value = "";
-    if (files.length === 0) return;
-
+  const onFiles = (files: File[]) => {
     const bad = files.find((f) => !ALLOWED.includes(f.type));
     if (bad) {
-      setLocalError(
-        `"${bad.name}" mos emas. Faqat JPG, PNG yoki WEBP yuklash mumkin`,
-      );
+      setLocalError(`"${bad.name}" mos emas. Faqat JPG, PNG yoki WEBP yuklash mumkin`);
       return;
     }
     setLocalError("");
-    upload.mutate(files);
+    batch.upload(files);
   };
 
-  const errorMessage =
-    localError ||
-    (upload.error && getErrorMessage(upload.error)) ||
-    (makeMain.error && getErrorMessage(makeMain.error)) ||
-    "";
+  const errors = [
+    localError,
+    makeMain.error && getErrorMessage(makeMain.error),
+    ...batch.failures,
+  ].filter(Boolean) as string[];
+
+  const find = (img: GridImage) => images.find((i) => i.id === img.id)!;
 
   return (
-    <section className={styles.section}>
-      <div className={styles.header}>
-        <h2 className={styles.title}>Rasmlar</h2>
-        <Button
-          disabled={upload.isPending}
-          onClick={() => fileRef.current?.click()}
-        >
-          {upload.isPending ? "Yuklanmoqda..." : "+ Rasm yuklash"}
-        </Button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept={ALLOWED.join(",")}
-          multiple
-          hidden
-          onChange={onPick}
-        />
-      </div>
+    <Card
+      id="images"
+      title={
+        <>
+          Rasmlar <span className={styles.count}>{images.length}</span>
+        </>
+      }
+      description="Birinchi rasm — asosiy (katalog kartochkasida chiqadi). Yulduzcha bilan almashtiring."
+    >
+      <Dropzone
+        accept={ALLOWED}
+        onFiles={onFiles}
+        title="Rasm yuklash"
+        hint="Bosing yoki shu yerga sudrab tashlang · JPG, PNG, WEBP · bir nechta bo'lishi mumkin"
+        icon="image"
+        busy={batch.busy}
+        busyText={batch.busyText}
+        compact={images.length > 0}
+      />
 
-      {errorMessage && <div className={styles.error}>{errorMessage}</div>}
-
-      {sorted.length === 0 ? (
-        <p className={styles.hint}>
-          Hali rasm yo'q. Birinchi yuklangan rasm avtomatik asosiy bo'ladi.
-        </p>
-      ) : (
-        <div className={styles.grid}>
-          {sorted.map((img) => (
-            <div key={img.id} className={styles.card}>
-              <div className={styles.thumbWrap}>
-                <img className={styles.thumb} src={mediaUrl(img.thumb_url ?? img.url)} alt="" />
-                {img.is_main && <span className={styles.badge}>Asosiy</span>}
-              </div>
-              <div className={styles.cardActions}>
-                {!img.is_main && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={makeMain.isPending}
-                    onClick={() => makeMain.mutate(img)}
-                  >
-                    Asosiy qilish
-                  </Button>
-                )}
-                <Button
-                  size="sm"
-                  variant="danger"
-                  onClick={() => {
-                    remove.reset();
-                    setDeleting(img);
-                  }}
-                >
-                  O'chirish
-                </Button>
-              </div>
-            </div>
-          ))}
+      {errors.length > 0 && (
+        <div className={styles.alert}>
+          <Alert tone="danger" title={errors.length > 1 ? "Ba'zi amallar bajarilmadi" : undefined}>
+            {errors.length === 1 ? (
+              errors[0]
+            ) : (
+              <ul className={styles.errorList}>
+                {errors.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            )}
+          </Alert>
         </div>
       )}
 
-      <Modal
+      {sorted.length > 0 && (
+        <ImageGrid
+          images={sorted}
+          busyId={makeMain.isPending ? makeMain.variables?.id : undefined}
+          onMakeMain={(img) => makeMain.mutate(find(img))}
+          onDelete={(img) => {
+            remove.reset();
+            setDeleting(find(img));
+          }}
+        />
+      )}
+
+      <ConfirmDialog
         open={deleting !== null}
-        title="O'chirishni tasdiqlang"
+        message="Bu rasm o'chirilsinmi?"
+        note={deleting?.is_main ? "Bu asosiy rasm. O'chirgandan keyin boshqa rasmni asosiy qilib belgilang." : undefined}
+        pending={remove.isPending}
+        error={remove.error ? getErrorMessage(remove.error) : undefined}
+        onConfirm={() => deleting && remove.mutate(deleting.id)}
         onClose={() => setDeleting(null)}
-      >
-        <p>Bu rasm o'chirilsinmi?</p>
-        {remove.error && (
-          <div className={styles.error}>{getErrorMessage(remove.error)}</div>
-        )}
-        <div className={styles.actions}>
-          <Button variant="secondary" onClick={() => setDeleting(null)}>
-            Bekor qilish
-          </Button>
-          <Button
-            variant="danger"
-            disabled={remove.isPending}
-            onClick={() => deleting && remove.mutate(deleting.id)}
-          >
-            O'chirish
-          </Button>
-        </div>
-      </Modal>
-    </section>
+      />
+    </Card>
   );
 }

@@ -1,0 +1,88 @@
+@use "@/styles/variables" as *;
+
+.wrap {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+
+  @include sm-down {
+    max-width: none;
+  }
+}
+
+.icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.input {
+  padding-left: 36px !important;
+  padding-right: 36px !important;
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.clear,
+.kbd,
+.spinner {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+}
+
+.clear {
+  display: inline-flex;
+  padding: 5px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+    background: var(--surface-3);
+  }
+}
+
+.kbd {
+  right: 10px;
+  padding: 0 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  pointer-events: none;
+
+  @include sm-down {
+    display: none;
+  }
+}
+
+.spinner {
+  right: 12px;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border: 2px solid var(--muted);
+  border-right-color: transparent;
+  border-radius: 50%;
+  transform: none;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

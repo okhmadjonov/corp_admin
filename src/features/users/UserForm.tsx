@@ -1,9 +1,13 @@
 import { useState, type FormEvent } from "react";
+import { Alert } from "@/components/Alert/Alert";
 import { Button } from "@/components/Button/Button";
+import { Field } from "@/components/Field/Field";
+import { PasswordInput } from "@/components/PasswordInput/PasswordInput";
 import type { RoleName } from "@/types/auth";
 import type { AdminUser, UserCreate, UserUpdate } from "@/types/users";
-import { ROLE_LABELS, ROLE_NAMES } from "@/utils/roles";
+import { ROLE_DESCRIPTIONS, ROLE_LABELS, ROLE_NAMES } from "@/utils/roles";
 import styles from "@/features/clothes/Sections.module.scss";
+import own from "./UserForm.module.scss";
 
 interface Props {
   initial?: AdminUser;
@@ -15,15 +19,7 @@ interface Props {
   onCancel: () => void;
 }
 
-export function UserForm({
-  initial,
-  lockRole,
-  submitting,
-  error,
-  onCreate,
-  onUpdate,
-  onCancel,
-}: Props) {
+export function UserForm({ initial, lockRole, submitting, error, onCreate, onUpdate, onCancel }: Props) {
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState(initial?.full_name ?? "");
@@ -31,90 +27,90 @@ export function UserForm({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (initial) {
       onUpdate({ full_name: fullName.trim(), role });
     } else {
-      onCreate({
-        login: login.trim(),
-        password,
-        full_name: fullName.trim(),
-        role,
-      });
+      onCreate({ login: login.trim(), password, full_name: fullName.trim(), role });
     }
   };
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       {initial ? (
-        <div className={styles.hint}>
-          Login: <strong>{initial.login}</strong> (o'zgartirib bo'lmaydi)
+        <div className={own.loginInfo}>
+          <span>Login</span>
+          <strong>@{initial.login}</strong>
+          <span className={own.muted}>o'zgartirib bo'lmaydi</span>
         </div>
       ) : (
-        <div className={styles.row}>
-          <label className={styles.field}>
-            <span>Login *</span>
+        <>
+          <Field label="Login" required hint="Kamida 3 belgi. Keyin o'zgartirib bo'lmaydi.">
             <input
               value={login}
               onChange={(e) => setLogin(e.target.value)}
               minLength={3}
               maxLength={100}
               autoComplete="off"
+              spellCheck={false}
               required
               autoFocus
             />
-          </label>
-          <label className={styles.field}>
-            <span>Parol *</span>
-            <input
-              type="password"
+          </Field>
+          <Field label="Parol" required hint="6–72 belgi. «Yaratish» kuchli parol tuzadi — uni foydalanuvchiga yetkazing.">
+            <PasswordInput
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={setPassword}
               minLength={6}
               maxLength={72}
               autoComplete="new-password"
+              generator
               required
             />
-          </label>
-        </div>
+          </Field>
+        </>
       )}
 
-      <label className={styles.field}>
-        <span>To'liq ismi *</span>
+      <Field label="To'liq ismi" required>
         <input
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           minLength={2}
           maxLength={150}
           required
+          autoFocus={Boolean(initial)}
         />
-      </label>
+      </Field>
 
-      <label className={styles.field}>
-        <span>Rol *</span>
-        <select
-          value={role}
-          onChange={(e) => setRole(e.target.value as RoleName)}
-          disabled={lockRole}
-        >
+      <Field label="Rol" as="group" hint={lockRole ? "O'z rolingizni o'zgartira olmaysiz." : undefined}>
+        <div className={own.roles} role="radiogroup">
           {ROLE_NAMES.map((r) => (
-            <option key={r} value={r}>
-              {ROLE_LABELS[r]}
-            </option>
+            <label key={r} className={`${own.role} ${role === r ? own.roleOn : ""} ${lockRole ? own.disabled : ""}`}>
+              <input
+                type="radio"
+                name="role"
+                value={r}
+                checked={role === r}
+                disabled={lockRole}
+                onChange={() => setRole(r)}
+              />
+              <span>
+                <strong>{ROLE_LABELS[r]}</strong>
+                <span>{ROLE_DESCRIPTIONS[r]}</span>
+              </span>
+            </label>
           ))}
-        </select>
-      </label>
-      {lockRole && (
-        <div className={styles.hint}>O'z rolingizni o'zgartira olmaysiz.</div>
-      )}
+        </div>
+      </Field>
 
-      {error && <div className={styles.error}>{error}</div>}
+      {error && <Alert tone="danger">{error}</Alert>}
 
       <div className={styles.actions}>
         <Button variant="secondary" onClick={onCancel}>
           Bekor qilish
         </Button>
-        <Button type="submit" disabled={submitting}>
-          Saqlash
+        <Button type="submit" icon="check" loading={submitting}>
+          {initial ? "Saqlash" : "Yaratish"}
         </Button>
       </div>
     </form>

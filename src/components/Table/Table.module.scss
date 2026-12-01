@@ -2,35 +2,216 @@
 
 .wrap {
   overflow-x: auto;
-  background: $color-surface;
-  border: 1px solid $color-border;
-  border-radius: $radius;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: opacity 0.15s;
+
+  @include sm-down {
+    overflow: visible;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+.fetching {
+  opacity: 0.6;
 }
 
 .table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 14px;
 
   th,
   td {
     padding: 12px 16px;
     text-align: left;
-    border-bottom: 1px solid $color-border;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
   }
 
   th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 12px;
     font-weight: 600;
-    color: $color-muted;
-    background: $color-bg;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+    background: var(--surface-2);
   }
 
   tbody tr:last-child td {
     border-bottom: 0;
   }
+
+  tbody tr {
+    transition: background 0.1s;
+  }
+
+  tbody tr:hover {
+    background: var(--surface-2);
+  }
 }
 
-.info {
+.right {
+  text-align: right !important;
+}
+
+.center {
   text-align: center !important;
-  color: $color-muted;
+}
+
+.clickable {
+  cursor: pointer;
+
+  &:focus-visible {
+    box-shadow: inset var(--focus-ring);
+  }
+}
+
+.hideTablet {
+  @include lg-down {
+    display: none;
+  }
+}
+
+.empty {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+
+  @include sm-down {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+}
+
+/* ---------- skeleton ---------- */
+
+.skeleton {
+  display: block;
+  height: 12px;
+  max-width: 160px;
+  background: linear-gradient(90deg, var(--surface-3), var(--surface-2), var(--surface-3));
+  background-size: 200% 100%;
+  border-radius: 4px;
+  animation: shimmer 1.2s linear infinite;
+}
+
+.skeletonRow:hover {
+  background: none !important;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- telefon: har qator — kartochka ---------- */
+
+@include sm-down {
+  .table {
+    thead {
+      display: none;
+    }
+
+    tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    tbody tr {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    tbody tr:hover {
+      background: var(--surface);
+    }
+
+    td {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+      padding: 5px 0;
+      font-size: 13.5px;
+      text-align: right !important;
+      border: 0;
+
+      &[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-size: 12.5px;
+        color: var(--muted);
+        text-align: left;
+      }
+    }
+
+    .hideTablet {
+      display: flex;
+    }
+
+    .m_hidden {
+      display: none;
+    }
+
+    .m_media {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: center;
+      padding: 0 0 6px;
+    }
+
+    .m_title {
+      grid-column: 2;
+      grid-row: 1;
+      justify-content: flex-start;
+      padding: 0 0 6px;
+      font-size: 14.5px;
+      text-align: left !important;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    tr:not(:has(.m_media)) .m_title {
+      grid-column: 1 / -1;
+    }
+
+    .m_actions {
+      justify-content: flex-end;
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+
+      &::before {
+        display: none;
+      }
+    }
+  }
 }

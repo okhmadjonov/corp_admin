@@ -1,0 +1,32 @@
+@use "@/styles/variables" as *;
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+
+  @include sm-down {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+// kompyuterda faqat ikonka (kvadrat), telefonda ikonka + matn
+.btn {
+  width: 32px;
+  padding: 0;
+
+  @include sm-down {
+    width: auto;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+  }
+}
+
+.text {
+  display: none;
+
+  @include sm-down {
+    display: inline;
+  }
+}

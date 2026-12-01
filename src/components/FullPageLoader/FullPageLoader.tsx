@@ -1,5 +1,12 @@
-import styles from './FullPageLoader.module.scss'
+import { Spinner } from "@/components/Spinner/Spinner";
+import styles from "./FullPageLoader.module.scss";
 
-export function FullPageLoader() {
-  return <div className={styles.wrap}>Yuklanmoqda...</div>
+/** inline: layout ichida (sahifa ma'lumoti yuklanmoqda), aks holda butun ekran */
+export function FullPageLoader({ inline }: { inline?: boolean }) {
+  return (
+    <div className={inline ? styles.inline : styles.wrap}>
+      <Spinner size={22} label="Yuklanmoqda" />
+      <span>Yuklanmoqda...</span>
+    </div>
+  );
 }

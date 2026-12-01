@@ -1,0 +1,30 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-radius: 50%;
+  user-select: none;
+}
+
+$tones: (
+  0: #2453d6,
+  1: #0b8a4f,
+  2: #6d4fe0,
+  3: #c25e00,
+  4: #0e7490,
+  5: #be185d,
+);
+
+@each $i, $c in $tones {
+  .tone#{$i} {
+    color: $c;
+    background: color-mix(in srgb, #{$c} 14%, transparent);
+  }
+}
+
+:global([data-theme="dark"]) .avatar {
+  filter: brightness(1.4);
+}

@@ -1,33 +1,59 @@
 @use "@/styles/variables" as *;
 
-.heading {
-  margin: 0 0 16px;
-  font-size: 22px;
-}
-
 .tabs {
   display: flex;
   gap: 4px;
   margin-bottom: 20px;
-  border-bottom: 1px solid $color-border;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
 }
 
 .tab {
-  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -1px;
+  padding: 10px 14px;
   font-size: 14px;
-  color: $color-muted;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted);
   background: none;
   border: 0;
   border-bottom: 2px solid transparent;
   cursor: pointer;
+  transition:
+    color 0.12s,
+    border-color 0.12s;
 
   &:hover {
-    color: $color-text;
+    color: var(--text);
+  }
+
+  @include sm-down {
+    padding: 10px;
   }
 }
 
 .active {
-  color: $color-primary;
-  border-bottom-color: $color-primary;
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.count {
+  min-width: 22px;
+  padding: 0 7px;
+  font-size: 12px;
   font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  color: var(--text-2);
+  background: var(--surface-3);
+  border-radius: 999px;
+
+  .active & {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
 }

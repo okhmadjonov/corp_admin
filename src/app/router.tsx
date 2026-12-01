@@ -9,26 +9,34 @@ import ClothesFormPage from "@/pages/ClothesFormPage/ClothesFormPage";
 import PatternsListPage from "@/pages/PatternsListPage/PatternsListPage";
 import PatternFormPage from "@/pages/PatternFormPage/PatternFormPage";
 import UsersPage from "@/pages/UsersPage/UsersPage";
+import ErrorPage from "@/pages/ErrorPage/ErrorPage";
 
 export const router = createBrowserRouter([
-  { path: "/login", element: <LoginPage /> },
+  { path: "/login", element: <LoginPage />, errorElement: <ErrorPage /> },
   {
     element: <ProtectedRoute />,
+    errorElement: <ErrorPage />,
     children: [
       {
         element: <AdminLayout />,
         children: [
-          { path: "/", element: <DashboardPage /> },
-          { path: "/categories", element: <CategoriesPage /> },
-          { path: "/clothes", element: <ClothesListPage /> },
-          { path: "/clothes/new", element: <ClothesFormPage /> },
-          { path: "/clothes/:id", element: <ClothesFormPage /> },
-          { path: "/patterns", element: <PatternsListPage /> },
-          { path: "/patterns/new", element: <PatternFormPage /> },
-          { path: "/patterns/:id", element: <PatternFormPage /> },
           {
-            element: <ProtectedRoute roles={["super_admin"]} />,
-            children: [{ path: "/users", element: <UsersPage /> }],
+            // sahifadagi kutilmagan xato menyuni "yiqitmaydi" — faqat kontent qismida chiqadi
+            errorElement: <ErrorPage inline />,
+            children: [
+              { path: "/", element: <DashboardPage /> },
+              { path: "/categories", element: <CategoriesPage /> },
+              { path: "/clothes", element: <ClothesListPage /> },
+              { path: "/clothes/new", element: <ClothesFormPage /> },
+              { path: "/clothes/:id", element: <ClothesFormPage /> },
+              { path: "/patterns", element: <PatternsListPage /> },
+              { path: "/patterns/new", element: <PatternFormPage /> },
+              { path: "/patterns/:id", element: <PatternFormPage /> },
+              {
+                element: <ProtectedRoute roles={["super_admin"]} />,
+                children: [{ path: "/users", element: <UsersPage /> }],
+              },
+            ],
           },
         ],
       },

@@ -1,67 +1,225 @@
-import { NavLink, Outlet } from "react-router-dom";
-import { Button } from "@/components/Button/Button";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Avatar } from "@/components/Avatar/Avatar";
+import { Icon, type IconName } from "@/components/Icon/Icon";
+import { Menu } from "@/components/Menu/Menu";
 import { useAuth } from "@/features/auth/useAuth";
 import type { RoleName } from "@/types/auth";
-import logo from "@/assets/logo.svg";
-import styles from "./AdminLayout.module.scss";
 import { ROLE_LABELS } from "@/utils/roles";
+import { siteUrl } from "@/utils/site";
+import { prefs, useTheme } from "@/utils/useTheme";
+import logoWhite from "@/assets/logo-white.svg";
+import icon from "@/assets/icon-white.svg";
+import styles from "./AdminLayout.module.scss";
 
 interface NavItem {
   to: string;
   label: string;
+  icon: IconName;
   end?: boolean;
   roles?: RoleName[];
 }
 
-const NAV: NavItem[] = [
-  { to: "/", label: "Bosh sahifa", end: true },
-  { to: "/categories", label: "Kategoriyalar" },
-  { to: "/clothes", label: "Kiyimlar" },
-  { to: "/patterns", label: "Patternlar" },
-  { to: "/users", label: "Foydalanuvchilar", roles: ["super_admin"] },
+const NAV: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Umumiy",
+    items: [{ to: "/", label: "Bosh sahifa", icon: "dashboard", end: true }],
+  },
+  {
+    title: "Katalog",
+    items: [
+      { to: "/clothes", label: "Kiyimlar", icon: "shirt" },
+      { to: "/patterns", label: "Patternlar", icon: "scissors" },
+      { to: "/categories", label: "Kategoriyalar", icon: "tags" },
+    ],
+  },
+  {
+    title: "Tizim",
+    items: [{ to: "/users", label: "Foydalanuvchilar", icon: "users", roles: ["super_admin"] }],
+  },
 ];
+
+const COLLAPSE_KEY = "admin-sidebar-collapsed";
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
-  const items = NAV.filter(
-    (i) => !i.roles || (user && i.roles.includes(user.role.name)),
-  );
+  const { theme, toggle } = useTheme();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [collapsed, setCollapsed] = useState(() => prefs.get(COLLAPSE_KEY) === "1");
+  const [drawer, setDrawer] = useState(false); // telefondagi ochiq menyu
+
+  // sahifa almashsa telefondagi menyu yopiladi (render paytida — effektsiz)
+  const [lastPath, setLastPath] = useState(location.pathname);
+  if (lastPath !== location.pathname) {
+    setLastPath(location.pathname);
+    setDrawer(false);
+  }
+
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawer(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawer]);
+
+  const toggleCollapsed = () => {
+    setCollapsed((v) => {
+      prefs.set(COLLAPSE_KEY, v ? "0" : "1");
+      return !v;
+    });
+  };
+
+  const sections = NAV.map((s) => ({
+    ...s,
+    items: s.items.filter((i) => !i.roles || (user && i.roles.includes(user.role.name))),
+  })).filter((s) => s.items.length > 0);
+
+  const site = siteUrl();
 
   return (
-    <div className={styles.shell}>
-      <aside className={styles.sidebar}>
+    <div className={`${styles.shell} ${collapsed ? styles.collapsed : ""}`}>
+      <a href="#main" className={styles.skip}>
+        Asosiy qismga o'tish
+      </a>
+
+      {/* ---------- yon panel ---------- */}
+      <aside className={`${styles.sidebar} ${drawer ? styles.open : ""}`} aria-label="Asosiy menyu">
         <div className={styles.brand}>
-          <img src={logo} alt="sololearn.uz" />
-          <span>Admin panel</span>
+          <img src={logoWhite} alt="sololearn.uz" className={styles.logoFull} />
+          <img src={icon} alt="sololearn.uz" className={styles.logoIcon} />
+          <button
+            type="button"
+            className={styles.drawerClose}
+            onClick={() => setDrawer(false)}
+            aria-label="Menyuni yopish"
+          >
+            <Icon name="x" size={18} />
+          </button>
         </div>
+
         <nav className={styles.nav}>
-          {items.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                isActive ? `${styles.link} ${styles.active}` : styles.link
-              }
-            >
-              {item.label}
-            </NavLink>
+          {sections.map((section) => (
+            <div key={section.title} className={styles.group}>
+              <span className={styles.groupTitle}>{section.title}</span>
+              {section.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  title={collapsed ? item.label : undefined}
+                  className={({ isActive }) => (isActive ? `${styles.link} ${styles.active}` : styles.link)}
+                >
+                  <Icon name={item.icon} size={18} />
+                  <span className={styles.linkText}>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
+
+        <div className={styles.sidebarFooter}>
+          {site && (
+            <a
+              href={site}
+              target="_blank"
+              rel="noreferrer"
+              className={styles.link}
+              title={collapsed ? "Saytni ochish" : undefined}
+            >
+              <Icon name="external" size={18} />
+              <span className={styles.linkText}>Saytni ochish</span>
+            </a>
+          )}
+          <button
+            type="button"
+            className={`${styles.link} ${styles.collapseBtn}`}
+            onClick={toggleCollapsed}
+            title={collapsed ? "Menyuni kengaytirish" : "Menyuni yig'ish"}
+          >
+            <Icon name={collapsed ? "chevronRight" : "chevronLeft"} size={18} />
+            <span className={styles.linkText}>Menyuni yig'ish</span>
+          </button>
+        </div>
       </aside>
 
+      {drawer && <div className={styles.backdrop} onClick={() => setDrawer(false)} aria-hidden="true" />}
+
+      {/* ---------- asosiy qism ---------- */}
       <div className={styles.main}>
         <header className={styles.topbar}>
-          <div className={styles.user}>
-            <strong>{user?.full_name}</strong>
-            <span>{user ? ROLE_LABELS[user.role.name] : ""}</span>
-          </div>
-          <Button variant="secondary" size="sm" onClick={logout}>
-            Chiqish
-          </Button>
+          <button
+            type="button"
+            className={`${styles.iconBtn} ${styles.burger}`}
+            onClick={() => setDrawer(true)}
+            aria-label="Menyuni ochish"
+          >
+            <Icon name="menu" size={20} />
+          </button>
+
+          <div className={styles.topbarSpacer} />
+
+          <Menu
+            triggerLabel="Yangi qo'shish"
+            triggerClassName={styles.createBtn}
+            trigger={
+              <>
+                <Icon name="plus" size={16} />
+                <span>Yangi</span>
+              </>
+            }
+            items={[
+              { label: "Yangi kiyim", icon: "shirt", onSelect: () => navigate("/clothes/new") },
+              { label: "Yangi pattern", icon: "scissors", onSelect: () => navigate("/patterns/new") },
+            ]}
+          />
+
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={toggle}
+            aria-label={theme === "dark" ? "Yorug' tema" : "Qorong'i tema"}
+            title={theme === "dark" ? "Yorug' tema" : "Qorong'i tema"}
+          >
+            <Icon name={theme === "dark" ? "sun" : "moon"} size={18} />
+          </button>
+
+          {user && (
+            <Menu
+              triggerLabel="Profil menyusi"
+              triggerClassName={styles.userBtn}
+              trigger={
+                <>
+                  <Avatar name={user.full_name} size={30} />
+                  <span className={styles.userText}>
+                    <strong>{user.full_name}</strong>
+                    <span>{ROLE_LABELS[user.role.name]}</span>
+                  </span>
+                  <Icon name="chevronDown" size={16} className={styles.userChevron} />
+                </>
+              }
+              header={
+                <div className={styles.menuUser}>
+                  <strong>{user.full_name}</strong>
+                  <span>
+                    @{user.login} · {ROLE_LABELS[user.role.name]}
+                  </span>
+                </div>
+              }
+              items={[
+                ...(site
+                  ? [{ label: "Saytni ochish", icon: "external" as const, onSelect: () => window.open(site, "_blank") }]
+                  : []),
+                { label: "Chiqish", icon: "logout", danger: true, onSelect: logout },
+              ]}
+            />
+          )}
         </header>
 
-        <main className={styles.content}>
+        <main id="main" className={styles.content} tabIndex={-1}>
           <Outlet />
         </main>
       </div>

@@ -1,79 +1,159 @@
 @use "@/styles/variables" as *;
 
 .page {
+  display: grid;
+  grid-template-columns: minmax(360px, 0.9fr) 1.1fr;
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+
+  @include md-down {
+    grid-template-columns: 1fr;
+  }
 }
 
-.card {
-  width: 100%;
-  max-width: 380px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 32px;
-  background: $color-surface;
-  border: 1px solid $color-border;
-  border-radius: $radius;
-}
+/* ---------- chap: brend ---------- */
 
-.logo {
-  display: block;
-  height: 40px;
-  margin: 0 auto 16px;
-}
-
-.title {
-  margin: 0 0 8px;
-  font-size: 22px;
-  text-align: center;
-}
-
-.field {
+.brand {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px 48px;
+  overflow: hidden;
+  color: #c9cfda;
+  background:
+    radial-gradient(circle at 15% 20%, rgb(77 124 245 / 22%), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgb(109 79 224 / 18%), transparent 40%),
+    var(--sidebar-bg);
 
-  input {
-    padding: 10px 12px;
-    border: 1px solid $color-border;
-    border-radius: $radius;
+  @include md-down {
+    display: none;
+  }
+}
+
+.brandLogo {
+  height: 36px;
+  width: auto;
+  align-self: flex-start;
+}
+
+.brandBody {
+  max-width: 420px;
+
+  h2 {
+    font-size: 28px;
+    font-weight: 650;
+    line-height: 1.2;
+    color: #fff;
+  }
+
+  p {
+    margin-top: 10px;
     font-size: 15px;
+    color: #9aa3b5;
+  }
 
-    &:focus {
-      outline: 2px solid rgba($color-primary, 0.3);
-      border-color: $color-primary;
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      color: #8fb0ff;
+      background: rgb(255 255 255 / 6%);
+      border: 1px solid rgb(255 255 255 / 8%);
+      border-radius: var(--radius);
     }
   }
 }
 
-.error {
-  padding: 10px 12px;
-  font-size: 14px;
-  color: $color-danger;
-  background: rgba($color-danger, 0.08);
-  border-radius: $radius;
+.brandFoot {
+  font-size: 12.5px;
+  color: #6f788b;
 }
 
-.button {
-  padding: 11px;
+/* ---------- o'ng: forma ---------- */
+
+.formSide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: var(--bg);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 400px;
+  padding: 36px 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+
+  @include sm-down {
+    padding: 28px 20px;
+  }
+}
+
+.logo {
+  display: none;
+  height: 34px;
+  width: auto;
+  align-self: center;
+
+  @include md-down {
+    display: block;
+  }
+}
+
+:global([data-theme="dark"]) .logo {
+  content: url("@/assets/logo-white.svg");
+}
+
+.heading {
+  h1 {
+    font-size: 21px;
+    font-weight: 650;
+  }
+
+  p {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+}
+
+.submit {
+  height: 44px;
+  margin-top: 4px;
   font-size: 15px;
-  color: #fff;
-  background: $color-primary;
-  border: 0;
-  border-radius: $radius;
-  cursor: pointer;
+}
 
-  &:hover:not(:disabled) {
-    background: $color-primary-dark;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: default;
-  }
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
 }

@@ -1,0 +1,180 @@
+@use "@/styles/variables" as *;
+
+// Kiyim va pattern tahrirlash sahifalari uchun umumiy joylashuv
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+
+  @include lg-down {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  @include md-down {
+    grid-template-columns: 1fr;
+  }
+}
+
+.main,
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.aside {
+  position: sticky;
+  top: calc(#{$topbar-height} + 20px);
+
+  @include md-down {
+    position: static;
+  }
+}
+
+.headerMeta {
+  display: inline-flex;
+}
+
+.siteLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+
+  > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  dt {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    font-size: 13.5px;
+    text-align: right;
+  }
+}
+
+.slug {
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 4px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+    background: var(--surface-3);
+  }
+}
+
+.muted {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  margin: -4px 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 0;
+    font-size: 13.5px;
+    color: var(--text);
+    text-decoration: none;
+
+    svg {
+      color: var(--muted);
+    }
+
+    &:hover {
+      color: var(--primary);
+
+      svg {
+        color: var(--primary);
+      }
+    }
+  }
+
+  li + li {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.locked {
+  display: flex;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--surface-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+
+  strong {
+    font-size: 14px;
+  }
+
+  p {
+    margin-top: 2px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+}
+
+.lockedIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}

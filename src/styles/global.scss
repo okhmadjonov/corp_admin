@@ -1,19 +1,260 @@
 @use "./variables" as *;
 
+/* ---------- Dizayn tokenlari ---------- */
+
+:root {
+  color-scheme: light;
+
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --surface-3: #eef0f3;
+  --border: #e3e6eb;
+  --border-strong: #cfd4dc;
+
+  --text: #0f1729;
+  --text-2: #3b4556;
+  --muted: #6b7486;
+
+  --primary: #2453d6;
+  --primary-hover: #1c43b3;
+  --primary-soft: color-mix(in srgb, var(--primary) 10%, transparent);
+  --on-primary: #ffffff;
+
+  --danger: #d1311f;
+  --danger-hover: #b2271a;
+  --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
+  --success: #0b8a4f;
+  --success-soft: color-mix(in srgb, var(--success) 12%, transparent);
+  --warning: #c25e00;
+  --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent);
+  --violet: #6d4fe0;
+  --violet-soft: color-mix(in srgb, var(--violet) 12%, transparent);
+
+  --sidebar-bg: #0d1320;
+  --sidebar-text: #c9cfda;
+  --sidebar-muted: #7c8597;
+  --sidebar-hover: #182031;
+  --sidebar-active: #1f2a40;
+  --sidebar-border: #1c2434;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 6%);
+  --shadow: 0 1px 3px rgb(16 24 40 / 8%), 0 1px 2px rgb(16 24 40 / 4%);
+  --shadow-lg: 0 16px 40px -8px rgb(16 24 40 / 22%), 0 4px 8px -4px rgb(16 24 40 / 8%);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 28%, transparent);
+
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b0f17;
+  --surface: #121826;
+  --surface-2: #171e2e;
+  --surface-3: #1e2638;
+  --border: #252e42;
+  --border-strong: #34405a;
+
+  --text: #eef1f6;
+  --text-2: #c3c9d4;
+  --muted: #8a93a6;
+
+  --primary: #4d7cf5;
+  --primary-hover: #6a91f7;
+  --on-primary: #ffffff;
+  --danger: #f0503d;
+  --danger-hover: #f46a59;
+  --success: #2fbf7a;
+  --warning: #f09a3e;
+  --violet: #9a83f5;
+
+  --sidebar-bg: #090d15;
+  --sidebar-hover: #131a28;
+  --sidebar-active: #1a2336;
+  --sidebar-border: #161d2b;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow: 0 1px 3px rgb(0 0 0 / 40%);
+  --shadow-lg: 0 18px 48px -8px rgb(0 0 0 / 60%);
+}
+
+/* ---------- Asos ---------- */
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-  background: $color-bg;
-  color: $color-text;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  font-feature-settings: "cv11", "ss01";
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--primary);
+}
+
+img {
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
+}
+
+/* ---------- Forma elementlari (hamma joyda bir xil) ---------- */
+
+input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]),
+select,
+textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  &::placeholder {
+    color: var(--muted);
+    opacity: 0.8;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--border-strong) 60%, var(--text) 40%);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--focus-ring);
+  }
+
+  &:disabled {
+    color: var(--muted);
+    background: var(--surface-2);
+    cursor: not-allowed;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+}
+
+textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+select {
+  padding-right: 36px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7486' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* ---------- Yordamchilar ---------- */
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

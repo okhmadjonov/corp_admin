@@ -1,0 +1,102 @@
+@use "@/styles/variables" as *;
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+  margin: 24px -32px -48px;
+  padding: 12px 32px max(12px, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-top: 1px solid var(--border);
+  backdrop-filter: saturate(1.4) blur(8px);
+
+  @include lg-down {
+    margin: 24px -24px -40px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  @include sm-down {
+    margin: 20px -14px -32px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+.active {
+  box-shadow: 0 -6px 16px -10px rgb(16 24 40 / 25%);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  @include sm-down {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+
+  @include sm-down {
+    justify-content: center;
+    font-size: 12.5px;
+  }
+}
+
+.dirty {
+  font-weight: 500;
+  color: var(--warning);
+}
+
+.clean {
+  color: var(--success);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+
+  @include sm-down {
+    > * {
+      flex: 1;
+    }
+  }
+}
+
+.kbd {
+  margin-left: 4px;
+  padding: 1px 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  background: rgb(255 255 255 / 18%);
+  border-radius: 4px;
+
+  @include sm-down {
+    display: none;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}

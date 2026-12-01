@@ -1,47 +1,105 @@
-@use "@/styles/variables" as *;
-
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
   border: 1px solid transparent;
-  border-radius: $radius;
+  border-radius: var(--radius);
   cursor: pointer;
-  font-size: 14px;
-  transition: background 0.15s;
+  user-select: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 
   &:disabled {
-    opacity: 0.6;
-    cursor: default;
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 }
 
 .md {
-  padding: 9px 16px;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
 }
+
 .sm {
-  padding: 5px 10px;
+  height: 32px;
+  padding: 0 11px;
+  gap: 6px;
   font-size: 13px;
 }
 
+.iconOnly {
+  padding: 0;
+
+  &.md {
+    width: 40px;
+  }
+
+  &.sm {
+    width: 32px;
+  }
+}
+
+.block {
+  width: 100%;
+}
+
 .primary {
-  color: #fff;
-  background: $color-primary;
+  color: var(--on-primary);
+  background: var(--primary);
+  box-shadow: var(--shadow-sm);
+
   &:hover:not(:disabled) {
-    background: $color-primary-dark;
+    background: var(--primary-hover);
   }
 }
 
 .secondary {
-  color: $color-text;
-  background: $color-surface;
-  border-color: $color-border;
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+
   &:hover:not(:disabled) {
-    background: $color-bg;
+    background: var(--surface-2);
+    border-color: color-mix(in srgb, var(--border-strong) 70%, var(--text) 30%);
+  }
+}
+
+.ghost {
+  color: var(--text-2);
+  background: transparent;
+
+  &:hover:not(:disabled) {
+    color: var(--text);
+    background: var(--surface-3);
   }
 }
 
 .danger {
   color: #fff;
-  background: $color-danger;
+  background: var(--danger);
+  box-shadow: var(--shadow-sm);
+
   &:hover:not(:disabled) {
-    opacity: 0.9;
+    background: var(--danger-hover);
+  }
+}
+
+.dangerGhost {
+  color: var(--danger);
+  background: transparent;
+
+  &:hover:not(:disabled) {
+    background: var(--danger-soft);
   }
 }
