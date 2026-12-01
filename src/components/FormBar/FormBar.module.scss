@@ -24,7 +24,7 @@
 }
 
 .active {
-  box-shadow: 0 -6px 16px -10px rgb(16 24 40 / 25%);
+  box-shadow: 0 -6px 16px -10px rgb(17 17 17 / 25%);
 }
 
 .inner {
@@ -87,7 +87,7 @@
   font-family: var(--mono);
   font-size: 10.5px;
   line-height: 1.4;
-  background: rgb(255 255 255 / 18%);
+  background: color-mix(in srgb, var(--on-primary) 18%, transparent);
   border-radius: 4px;
 
   @include sm-down {

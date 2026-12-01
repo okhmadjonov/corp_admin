@@ -69,7 +69,7 @@
     inset: 0;
     z-index: 110;
     display: block;
-    background: rgb(8 12 20 / 55%);
+    background: var(--overlay);
     animation: fade 0.2s ease-out;
   }
 }
@@ -183,7 +183,7 @@
   background: var(--sidebar-active);
 
   svg {
-    color: #8fb0ff;
+    color: var(--sidebar-accent);
   }
 
   &::before {
@@ -193,7 +193,7 @@
     bottom: 8px;
     left: -10px;
     width: 3px;
-    background: #6e95ff;
+    background: var(--sidebar-accent);
     border-radius: 0 3px 3px 0;
   }
 }

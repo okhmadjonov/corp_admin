@@ -5,47 +5,50 @@
 :root {
   color-scheme: light;
 
-  --bg: #f4f5f7;
+  // Asosiy rang — saytdagi (corp_front) qora: #111111
+  --bg: #f6f6f4;
   --surface: #ffffff;
-  --surface-2: #f8f9fb;
-  --surface-3: #eef0f3;
-  --border: #e3e6eb;
-  --border-strong: #cfd4dc;
+  --surface-2: #fafaf8;
+  --surface-3: #f0f0ed;
+  --border: #e5e5e0;
+  --border-strong: #cfcfc8;
 
-  --text: #0f1729;
-  --text-2: #3b4556;
-  --muted: #6b7486;
+  --text: #111111;
+  --text-2: #3d3d3d;
+  --muted: #6b7280;
 
-  --primary: #2453d6;
-  --primary-hover: #1c43b3;
-  --primary-soft: color-mix(in srgb, var(--primary) 10%, transparent);
+  --primary: #111111;
+  --primary-hover: #333333;
+  --primary-soft: rgb(17 17 17 / 7%);
   --on-primary: #ffffff;
 
-  --danger: #d1311f;
-  --danger-hover: #b2271a;
+  --danger: #d6180a;
+  --danger-hover: #b51408;
   --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
-  --success: #0b8a4f;
+  --success: #1e8e3e;
   --success-soft: color-mix(in srgb, var(--success) 12%, transparent);
-  --warning: #c25e00;
+  --warning: #b45309;
   --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent);
   --violet: #6d4fe0;
   --violet-soft: color-mix(in srgb, var(--violet) 12%, transparent);
 
-  --sidebar-bg: #0d1320;
-  --sidebar-text: #c9cfda;
-  --sidebar-muted: #7c8597;
-  --sidebar-hover: #182031;
-  --sidebar-active: #1f2a40;
-  --sidebar-border: #1c2434;
+  --sidebar-bg: #111111;
+  --sidebar-text: #d4d4d4;
+  --sidebar-muted: #8a8a8a;
+  --sidebar-hover: #1c1c1c;
+  --sidebar-active: #262626;
+  --sidebar-border: #222222;
+  --sidebar-accent: #ffffff;
 
   --radius-sm: 6px;
   --radius: 8px;
   --radius-lg: 12px;
 
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 6%);
-  --shadow: 0 1px 3px rgb(16 24 40 / 8%), 0 1px 2px rgb(16 24 40 / 4%);
-  --shadow-lg: 0 16px 40px -8px rgb(16 24 40 / 22%), 0 4px 8px -4px rgb(16 24 40 / 8%);
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 28%, transparent);
+  --shadow-sm: 0 1px 2px rgb(17 17 17 / 6%);
+  --shadow: 0 1px 3px rgb(17 17 17 / 8%), 0 1px 2px rgb(17 17 17 / 4%);
+  --shadow-lg: 0 16px 40px -8px rgb(17 17 17 / 22%), 0 4px 8px -4px rgb(17 17 17 / 8%);
+  --focus-ring: 0 0 0 3px rgb(17 17 17 / 18%);
+  --overlay: rgb(17 17 17 / 55%);
 
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
@@ -54,34 +57,38 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0b0f17;
-  --surface: #121826;
-  --surface-2: #171e2e;
-  --surface-3: #1e2638;
-  --border: #252e42;
-  --border-strong: #34405a;
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-2: #1a1a1a;
+  --surface-3: #222222;
+  --border: #2a2a2a;
+  --border-strong: #3a3a3a;
 
-  --text: #eef1f6;
-  --text-2: #c3c9d4;
-  --muted: #8a93a6;
+  --text: #f2f2f2;
+  --text-2: #c8c8c8;
+  --muted: #8f8f8f;
 
-  --primary: #4d7cf5;
-  --primary-hover: #6a91f7;
-  --on-primary: #ffffff;
+  // qora fonda asosiy tugmalar oq
+  --primary: #f2f2f2;
+  --primary-hover: #ffffff;
+  --primary-soft: rgb(255 255 255 / 9%);
+  --on-primary: #111111;
   --danger: #f0503d;
   --danger-hover: #f46a59;
   --success: #2fbf7a;
   --warning: #f09a3e;
   --violet: #9a83f5;
 
-  --sidebar-bg: #090d15;
-  --sidebar-hover: #131a28;
-  --sidebar-active: #1a2336;
-  --sidebar-border: #161d2b;
+  --sidebar-bg: #111111;
+  --sidebar-hover: #1c1c1c;
+  --sidebar-active: #262626;
+  --sidebar-border: #1f1f1f;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
   --shadow: 0 1px 3px rgb(0 0 0 / 40%);
   --shadow-lg: 0 18px 48px -8px rgb(0 0 0 / 60%);
+  --focus-ring: 0 0 0 3px rgb(255 255 255 / 22%);
+  --overlay: rgb(0 0 0 / 65%);
 }
 
 /* ---------- Asos ---------- */
@@ -138,7 +145,8 @@ button {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--primary) 24%, transparent);
+  color: var(--on-primary);
+  background: var(--primary);
 }
 
 /* ---------- Forma elementlari (hamma joyda bir xil) ---------- */
