@@ -19,9 +19,23 @@
 
 .brand {
   padding: 0 12px 20px;
-  font-size: 18px;
-  font-weight: 700;
-  color: $color-primary;
+
+  img {
+    display: block;
+    width: 100%;
+    max-width: 170px;
+    height: auto;
+  }
+
+  span {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: $color-muted;
+    text-transform: uppercase;
+  }
 }
 
 .nav {

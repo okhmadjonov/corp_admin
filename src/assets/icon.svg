@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#111111"/>
+  <!-- igna -->
+  <path d="M41 23 L53 9" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="50.6" cy="11.8" rx="1.1" ry="2.4" transform="rotate(40 50.6 11.8)" fill="#111111"/>
+  <!-- ip: S shaklidagi chok -->
+  <path d="M41 23 C37 17 22 17 22 25 C22 33 42 30 42 40 C42 50 24 50 21 43"
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 4.2"/>
+</svg>

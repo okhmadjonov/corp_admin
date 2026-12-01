@@ -2,6 +2,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import { Button } from "@/components/Button/Button";
 import { useAuth } from "@/features/auth/useAuth";
 import type { RoleName } from "@/types/auth";
+import logo from "@/assets/logo.svg";
 import styles from "./AdminLayout.module.scss";
 import { ROLE_LABELS } from "@/utils/roles";
 
@@ -29,7 +30,10 @@ export default function AdminLayout() {
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
-        <div className={styles.brand}>Corp Admin</div>
+        <div className={styles.brand}>
+          <img src={logo} alt="sololearn.uz" />
+          <span>Admin panel</span>
+        </div>
         <nav className={styles.nav}>
           {items.map((item) => (
             <NavLink

@@ -4,6 +4,7 @@ import { isAxiosError } from 'axios'
 import { FullPageLoader } from '@/components/FullPageLoader/FullPageLoader'
 import { useAuth } from '@/features/auth/useAuth'
 import { getErrorMessage } from '@/utils/errors'
+import logo from '@/assets/logo.svg'
 import styles from './LoginPage.module.scss'
 
 export default function LoginPage() {
@@ -44,6 +45,7 @@ export default function LoginPage() {
   return (
     <div className={styles.page}>
       <form className={styles.card} onSubmit={onSubmit}>
+        <img className={styles.logo} src={logo} alt="sololearn.uz" />
         <h1 className={styles.title}>Admin panel</h1>
 
         <label className={styles.field}>
