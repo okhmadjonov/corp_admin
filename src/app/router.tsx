@@ -9,6 +9,7 @@ import ClothesFormPage from "@/pages/ClothesFormPage/ClothesFormPage";
 import PatternsListPage from "@/pages/PatternsListPage/PatternsListPage";
 import PatternFormPage from "@/pages/PatternFormPage/PatternFormPage";
 import UsersPage from "@/pages/UsersPage/UsersPage";
+import DownloadRequestsPage from "@/pages/DownloadRequestsPage/DownloadRequestsPage";
 import ErrorPage from "@/pages/ErrorPage/ErrorPage";
 
 export const router = createBrowserRouter([
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
               { path: "/patterns", element: <PatternsListPage /> },
               { path: "/patterns/new", element: <PatternFormPage /> },
               { path: "/patterns/:id", element: <PatternFormPage /> },
+              { path: "/downloads", element: <DownloadRequestsPage /> },
               {
                 element: <ProtectedRoute roles={["super_admin"]} />,
                 children: [{ path: "/users", element: <UsersPage /> }],

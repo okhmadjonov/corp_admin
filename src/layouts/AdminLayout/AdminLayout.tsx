@@ -4,6 +4,7 @@ import { Avatar } from "@/components/Avatar/Avatar";
 import { Icon, type IconName } from "@/components/Icon/Icon";
 import { Menu } from "@/components/Menu/Menu";
 import { useAuth } from "@/features/auth/useAuth";
+import { usePendingCount } from "@/features/downloads/usePendingCount";
 import type { RoleName } from "@/types/auth";
 import { ROLE_LABELS } from "@/utils/roles";
 import { siteUrl } from "@/utils/site";
@@ -18,6 +19,8 @@ interface NavItem {
   icon: IconName;
   end?: boolean;
   roles?: RoleName[];
+  /** yonida sanoq (masalan, kutilayotgan so'rovlar) */
+  counter?: "pendingDownloads";
 }
 
 const NAV: { title: string; items: NavItem[] }[] = [
@@ -34,6 +37,12 @@ const NAV: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
+    title: "So'rovlar",
+    items: [
+      { to: "/downloads", label: "Yuklab olish", icon: "download", counter: "pendingDownloads" },
+    ],
+  },
+  {
     title: "Tizim",
     items: [{ to: "/users", label: "Foydalanuvchilar", icon: "users", roles: ["super_admin"] }],
   },
@@ -44,6 +53,7 @@ const COLLAPSE_KEY = "admin-sidebar-collapsed";
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
+  const pendingDownloads = usePendingCount();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -115,6 +125,11 @@ export default function AdminLayout() {
                 >
                   <Icon name={item.icon} size={18} />
                   <span className={styles.linkText}>{item.label}</span>
+                  {item.counter === "pendingDownloads" && pendingDownloads > 0 && (
+                    <span className={styles.counter} aria-label={`${pendingDownloads} ta yangi so'rov`}>
+                      {pendingDownloads > 99 ? "99+" : pendingDownloads}
+                    </span>
+                  )}
                 </NavLink>
               ))}
             </div>
