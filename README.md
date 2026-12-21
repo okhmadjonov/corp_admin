@@ -3,7 +3,7 @@
 Corp katalogining admin paneli: kategoriyalar, kiyimlar (variant, rasm), patternlar
 (preview rasm, yopiq PDF) va foydalanuvchilarni boshqarish.
 
-API: [corp_backend](https://github.com/okhmadjonov/corp_backend) — avval u ishlab turishi kerak.
+API: [corp_drf_backend](https://github.com/okhmadjonov/corp_drf_backend) (port 8001) — avval u ishlab turishi kerak.
 
 ## Ishga tushirish
 
