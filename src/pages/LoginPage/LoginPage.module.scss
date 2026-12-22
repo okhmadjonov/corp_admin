@@ -3,15 +3,188 @@
 // Kirish sahifasi tema'dan qat'i nazar doim oq (sayt kirish sahifasi bilan bir xil uslub)
 
 .page {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: #1c1917;
+  background: #f7f5f4;
+  color-scheme: light;
+
+  @include md-down {
+    grid-template-columns: 1fr;
+  }
+}
+
+.brandSide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 48px;
+  overflow: hidden;
+  color: #fff;
+  background: radial-gradient(120% 90% at 0% 0%, #9b2c4d 0%, #7b1e3a 45%, #2a0d17 100%);
+
+  @include md-down {
+    display: none;
+  }
+}
+
+.brandTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 26px;
+  }
+
+  small {
+    margin-top: 5px;
+    font-size: 12px;
+    color: rgb(255 255 255 / 65%);
+  }
+}
+
+.brandText {
+  position: relative;
+  z-index: 1;
+  max-width: 420px;
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  p {
+    margin-top: 14px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: rgb(255 255 255 / 75%);
+  }
+}
+
+.stitch {
+  position: absolute;
+  right: -120px;
+  bottom: -120px;
+  width: 420px;
+  height: 420px;
+  border: 2px dashed rgb(255 255 255 / 18%);
+  border-radius: 50%;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 50px;
+    border: 2px dashed rgb(255 255 255 / 12%);
+    border-radius: 50%;
+  }
+}
+
+.formSide {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
-  min-height: 100dvh;
   padding: 24px 16px;
-  color: #111;
+}
+
+.mobileLogo {
+  display: none;
+  justify-content: center;
+  margin-bottom: 14px;
+
+  @include md-down {
+    display: flex;
+  }
+}
+
+.phoneWrap {
+  display: flex;
+  align-items: stretch;
+}
+
+.prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #44403c;
+  background: #f1eeec;
+  border: 1px solid #d6d0cd;
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+}
+
+.phoneWrap .phoneInput {
+  flex: 1;
+  min-width: 0;
+  border-radius: 0 8px 8px 0 !important;
+  letter-spacing: 0.02em;
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: #faf7f8;
+  border: 1px dashed #d9c4cb;
+  border-radius: 10px;
+}
+
+.demoTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #78716c;
+}
+
+.demoBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  text-align: left;
+  color: #44403c;
   background: #fff;
-  color-scheme: light;
+  border: 1px solid #ebe7e5;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #7b1e3a;
+  }
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  b {
+    color: #7b1e3a;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #78716c;
+  }
 }
 
 .card {
@@ -23,7 +196,7 @@
   padding: 40px;
   background: #fff;
   border: 1px solid #e5e5e0;
-  border-radius: 6px;
+  border-radius: 14px;
   box-shadow: 0 4px 16px -6px rgb(17 17 17 / 14%);
 
   @include sm-down {
@@ -69,17 +242,14 @@
   font-size: 15px !important;
   color: #111 !important;
   background: #fff !important;
-  border: 1px solid #cfcfc8 !important;
-  border-radius: 4px !important;
+  border: 1px solid #d6d0cd !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
-  transition: none !important;
+  transition: border-color 0.12s, box-shadow 0.12s !important;
 
-  // hover / fokus effektlari yo'q — chegara doim bir xil
-  &:hover,
-  &:focus,
-  &:active {
-    border-color: #cfcfc8 !important;
-    box-shadow: none !important;
+  &:focus {
+    border-color: #7b1e3a !important;
+    box-shadow: 0 0 0 3px rgb(123 30 58 / 15%) !important;
     outline: none !important;
   }
 
@@ -116,7 +286,7 @@
   }
 
   &:focus-visible {
-    box-shadow: 0 0 0 2px rgb(17 17 17 / 25%);
+    box-shadow: 0 0 0 2px rgb(123 30 58 / 25%);
   }
 }
 
@@ -151,14 +321,14 @@
   font-size: 15px;
   font-weight: 600;
   color: #fff;
-  background: #111;
+  background: #7b1e3a;
   border: 0;
-  border-radius: 4px;
+  border-radius: 10px;
   cursor: pointer;
   transition: background 0.15s;
 
   &:hover:not(:disabled) {
-    background: #333;
+    background: #641730;
   }
 
   &:disabled {
@@ -167,7 +337,7 @@
   }
 
   &:focus-visible {
-    box-shadow: 0 0 0 3px rgb(17 17 17 / 25%);
+    box-shadow: 0 0 0 3px rgb(123 30 58 / 25%);
   }
 }
 

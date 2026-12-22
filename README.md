@@ -1,26 +1,31 @@
-# corp_admin
+# corp_admin — D&S admin panel
 
-Corp katalogining admin paneli: kategoriyalar, kiyimlar (variant, rasm), patternlar
-(preview rasm, yopiq PDF) va foydalanuvchilarni boshqarish.
+D&S lekalolar do'konining admin paneli:
+- **Lekalolar**: nom va tavsif 4 tilda (uz, uz-Cyrl, ru, en), narx (0 = tekin), yosh, kiyim turi va fasllar. Har birida ochiq rasmlar va yopiq PDF fayllar bor.
+- **Ma'lumotnomalar**: yosh kategoriyalari, kiyim turlari, jins va fasllar.
+- **Buyurtmalar**: to'lovni qo'lda tasdiqlash yoki bekor qilish (Pending → Paid).
+- **Xaridlar**: yuklab olish huquqlari; admin lekaloni sovg'a qilishi mumkin.
+- **Foydalanuvchilar**: xodimlar va xaridorlar, rollar, bloklash.
 
-API: [corp_drf_backend](https://github.com/okhmadjonov/corp_drf_backend) (port 8001) — avval u ishlab turishi kerak.
+Backend: [corp_dotnet_backend](https://github.com/okhmadjonov/corp_dotnet_backend) (.NET, port 8001).
+
+## Demo rejim (hozir)
+
+Backend endpoint'lari tayyor bo'lguncha panel **soxta ma'lumot** bilan ishlaydi:
+- Ma'lumotlar `src/api/mock/` papkasida yaratiladi va brauzerning `localStorage`'ida saqlanadi.
+- Ularni profil menyusidagi "Demo ma'lumotni tiklash" bilan boshlang'ich holatga qaytarasiz.
+
+Demo akkauntlar login sahifasida ko'rsatilgan: Super admin va Operator.
+
+`src/api/*.ts` modullaridagi funksiyalar .NET API'ga mos (Guid id, `...Translate` jadvallari, `OrderStatus`, `PurchaseSource`). Real API'ga o'tishda faqat shu modullarning ichki qismi almashtiriladi, sahifalar o'zgarmaydi.
 
 ## Ishga tushirish
 
 ```bash
 npm install
-cp .env.example .env      # VITE_API_URL=http://localhost:8001 (corp_drf_backend)
+cp .env.example .env      # VITE_API_URL=http://localhost:8001, VITE_SITE_URL=http://localhost:8000
 npm run dev               # http://localhost:5000
 ```
-
-> Saytni **`http://localhost:5000`** orqali oching (127.0.0.1 emas) va `VITE_API_URL` ham
-> `localhost` bo'lsin. Sessiya httpOnly cookie'da, brauzer uni faqat bir xil host'ga yuboradi.
-
-**Auth**: access token faqat xotirada (`src/api/session.ts`), refresh token — backend qo'ygan
-httpOnly cookie'da. Sahifa yangilanganda `AuthProvider` cookie orqali sessiyani tiklaydi.
-
-Kirish: backend `.env` dagi `SUPERADMIN_LOGIN` / `SUPERADMIN_PASSWORD`.
-Faqat `super_admin` va `operator` rollari kira oladi; "Foydalanuvchilar" bo'limi faqat `super_admin` uchun.
 
 ## Buyruqlar
 
@@ -31,5 +36,5 @@ Faqat `super_admin` va `operator` rollari kira oladi; "Foydalanuvchilar" bo'limi
 | `npm run lint` | ESLint |
 
 ## Stack
-Vite · React · TypeScript · React Router · React Query · axios · SCSS Modules (UI kutubxonasi yo'q).
-`@` = `src`.
+Vite · React · TypeScript · React Router · React Query · SCSS Modules (UI kutubxonasi yo'q).
+`@` = `src`. Uslub corp_front bilan bir xil: burgundy rang va D&S logo.

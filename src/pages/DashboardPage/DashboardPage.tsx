@@ -1,28 +1,24 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { categoriesApi } from "@/api/categories";
-import { clothesApi } from "@/api/clothes";
-import { patternsApi } from "@/api/patterns";
+import { ordersApi } from "@/api/orders";
+import { productsApi } from "@/api/products";
 import { usersApi } from "@/api/users";
 import { Alert } from "@/components/Alert/Alert";
-import { StatusBadge } from "@/components/Badge/Badge";
 import { Button } from "@/components/Button/Button";
 import { Card } from "@/components/Card/Card";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { Icon, type IconName } from "@/components/Icon/Icon";
 import { Thumb } from "@/components/Thumb/Thumb";
 import { useAuth } from "@/features/auth/useAuth";
-import type { Clothes } from "@/types/clothes";
-import type { Pattern } from "@/types/patterns";
+import { OrderStatusBadge } from "@/features/orders/StatusBadges";
+import { mainImage, productMissingLangs } from "@/features/products/helpers";
+import { useReferences } from "@/features/references/useReferences";
+import { uz } from "@/i18n/text";
 import { getErrorMessage } from "@/utils/errors";
-import { formatLongDate, formatNumber, formatRelative } from "@/utils/format";
-import { clothesMainImage, patternPreview } from "@/utils/images";
+import { formatLongDate, formatNumber, formatPrice, formatProductPrice, formatRelative } from "@/utils/format";
 import { useDocumentTitle } from "@/utils/useDocumentTitle";
 import styles from "./DashboardPage.module.scss";
-
-// tahlil uchun oxirgi 100 ta yozuv (backend limiti); ko'p bo'lsa — "oxirgi 100 tadan" deb yoziladi
-const SAMPLE = 100;
 
 function greeting() {
   const h = new Date().getHours();
@@ -37,88 +33,70 @@ interface Issue {
   label: string;
   hint: string;
   icon: IconName;
-  items: { id: number; name: string; to: string }[];
+  items: { id: string; name: string; to: string }[];
 }
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const isSuper = user?.role.name === "super_admin";
-  const [recentTab, setRecentTab] = useState<"clothes" | "patterns">("clothes");
   useDocumentTitle("Bosh sahifa");
 
-  const clothes = useQuery({
-    queryKey: ["clothes", "list", { q: "", page: 0, size: SAMPLE }],
-    queryFn: () => clothesApi.list({ limit: SAMPLE, offset: 0 }),
-  });
-  const patterns = useQuery({
-    queryKey: ["patterns", "list", { q: "", page: 0, size: SAMPLE }],
-    queryFn: () => patternsApi.list({ limit: SAMPLE, offset: 0 }),
-  });
-  const genders = useQuery({ queryKey: ["categories", "genders"], queryFn: () => categoriesApi.list("genders") });
-  const seasons = useQuery({ queryKey: ["categories", "seasons"], queryFn: () => categoriesApi.list("seasons") });
-  const tags = useQuery({ queryKey: ["categories", "tags"], queryFn: () => categoriesApi.list("tags") });
-  const users = useQuery({
-    queryKey: ["users", "count"],
-    queryFn: () => usersApi.list({ limit: 1, offset: 0 }),
-    enabled: isSuper,
-  });
+  const products = useQuery({ queryKey: ["products", "all"], queryFn: productsApi.all });
+  const orders = useQuery({ queryKey: ["orders", "all"], queryFn: ordersApi.all });
+  const customers = useQuery({ queryKey: ["users", "customers"], queryFn: usersApi.customers });
+  const refs = useReferences();
 
-  const c = clothes.data?.items ?? [];
-  const p = patterns.data?.items ?? [];
-  const partial = (clothes.data?.total ?? 0) > SAMPLE || (patterns.data?.total ?? 0) > SAMPLE;
+  const p = products.data ?? [];
+  const o = orders.data ?? [];
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const paidThisMonth = o.filter((x) => x.status === "Paid" && x.paidAt && new Date(x.paidAt).getTime() >= monthStart);
+  const pending = o.filter((x) => x.status === "Pending");
+  const toLink = (x: (typeof p)[number]) => ({ id: x.id, name: uz(x.name), to: `/products/${x.id}` });
 
   const issues: Issue[] = [
     {
+      key: "pending",
+      label: "To'lov kutilayotgan buyurtmalar",
+      hint: "To'lov tasdiqlansa, xaridor faylni yuklab oladi",
+      icon: "receipt",
+      items: pending.map((x) => ({ id: x.id, name: `№${x.number} — ${x.userName}`, to: `/orders?status=Pending` })),
+    },
+    {
+      key: "noFiles",
+      label: "Faylsiz lekalolar",
+      hint: "Xaridor yuklab oladigan PDF yo'q",
+      icon: "file",
+      items: p.filter((x) => x.files.length === 0).map(toLink),
+    },
+    {
       key: "noImage",
-      label: "Rasmsiz kiyimlar",
+      label: "Rasmsiz lekalolar",
       hint: "Saytda bo'sh rasm ko'rinadi",
       icon: "image",
-      items: c.filter((x) => x.images.length === 0).map(toClothesLink),
+      items: p.filter((x) => x.images.length === 0).map(toLink),
     },
     {
-      key: "noVariant",
-      label: "Variantsiz kiyimlar",
-      hint: "Narx ko'rinmaydi",
-      icon: "box",
-      items: c.filter((x) => x.variants.length === 0).map(toClothesLink),
+      key: "langs",
+      label: "Tarjimasi to'liq emas",
+      hint: "Ba'zi tillarda nom yoki tavsif yo'q",
+      icon: "globe",
+      items: p.filter((x) => productMissingLangs(x).length > 0).map(toLink),
     },
     {
-      key: "noStock",
-      label: "Omborda qolmagan",
-      hint: "Barcha variantlar soni 0",
-      icon: "box",
-      items: c
-        .filter((x) => x.variants.length > 0 && x.variants.every((v) => v.stock_quantity === 0))
-        .map(toClothesLink),
-    },
-    {
-      key: "noPreview",
-      label: "Preview rasmsiz patternlar",
-      hint: "Kartochkada rasm chiqmaydi",
-      icon: "image",
-      items: p.filter((x) => !patternPreview(x)).map(toPatternLink),
-    },
-    {
-      key: "noPdf",
-      label: "PDF'siz patternlar",
-      hint: "Yuklab olinadigan fayl yo'q",
-      icon: "file",
-      items: p.filter((x) => !x.files.some((f) => f.kind === "download")).map(toPatternLink),
+      key: "inactive",
+      label: "Nofaol lekalolar",
+      hint: "Saytda ko'rinmaydi",
+      icon: "eyeOff",
+      items: p.filter((x) => !x.isActive).map(toLink),
     },
   ].filter((i) => i.items.length > 0) as Issue[];
 
-  const top = [
-    ...c.map((x) => ({ kind: "Kiyim", id: x.id, name: x.name, views: x.views_count, to: `/clothes/${x.id}`, img: clothesMainImage(x) })),
-    ...p.map((x) => ({ kind: "Pattern", id: x.id, name: x.name, views: x.views_count, to: `/patterns/${x.id}`, img: patternPreview(x) })),
-  ]
-    .filter((x) => x.views > 0)
-    .sort((a, b) => b.views - a.views)
-    .slice(0, 6);
+  const top = [...p].sort((a, b) => b.viewsCount - a.viewsCount).slice(0, 6);
+  const recent = [...o].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6);
 
-  const loading = clothes.isLoading || patterns.isLoading;
-  const error = clothes.error || patterns.error;
-  const categoryCount = (genders.data?.length ?? 0) + (seasons.data?.length ?? 0) + (tags.data?.length ?? 0);
+  const loading = products.isLoading || orders.isLoading;
+  const error = products.error || orders.error;
 
   return (
     <div className={styles.page}>
@@ -126,68 +104,58 @@ export default function DashboardPage() {
         <div>
           <p className={styles.date}>{formatLongDate()}</p>
           <h1 className={styles.title}>
-            {greeting()}, {user?.full_name.split(" ")[0]}
+            {greeting()}, {user?.fullName.split(" ")[0]}
           </h1>
-          <p className={styles.subtitle}>Katalogning bugungi holati va bajarilishi kerak bo'lgan ishlar.</p>
+          <p className={styles.subtitle}>Do'konning bugungi holati va bajarilishi kerak bo'lgan ishlar.</p>
         </div>
         <div className={styles.heroActions}>
-          <Button variant="secondary" icon="scissors" onClick={() => navigate("/patterns/new")}>
-            Yangi pattern
+          <Button variant="secondary" icon="receipt" onClick={() => navigate("/orders?status=Pending")}>
+            Buyurtmalar
           </Button>
-          <Button icon="plus" onClick={() => navigate("/clothes/new")}>
-            Yangi kiyim
+          <Button icon="plus" onClick={() => navigate("/products/new")}>
+            Yangi lekalo
           </Button>
         </div>
       </header>
 
       {error && <Alert tone="danger">{getErrorMessage(error)}</Alert>}
 
-      {/* ---------- ko'rsatkichlar ---------- */}
       <div className={styles.stats}>
         <Stat
-          to="/clothes"
-          icon="shirt"
-          label="Kiyimlar"
-          value={clothes.data?.total}
-          sub={clothes.data && `${c.filter((x) => x.is_active).length} faol${partial ? "*" : ""}`}
-        />
-        <Stat
-          to="/patterns"
+          to="/products"
           icon="scissors"
-          label="Patternlar"
-          value={patterns.data?.total}
-          sub={patterns.data && `${p.filter((x) => x.is_active).length} faol${partial ? "*" : ""}`}
+          label="Lekalolar"
+          value={products.data?.length}
+          sub={products.data && `${p.filter((x) => x.price === 0).length} tekin · ${p.filter((x) => x.isActive).length} faol`}
         />
         <Stat
-          to="/categories"
-          icon="tags"
-          label="Kategoriyalar"
-          value={genders.data && seasons.data && tags.data ? categoryCount : undefined}
-          sub={tags.data && `${tags.data.length} teg`}
+          to="/orders?status=Pending"
+          icon="clock"
+          label="To'lov kutilmoqda"
+          value={orders.data ? pending.length : undefined}
+          sub={orders.data && `jami ${o.length} ta buyurtma`}
         />
-        {isSuper ? (
-          <Stat to="/users" icon="users" label="Foydalanuvchilar" value={users.data?.total} sub="barcha rollar" />
-        ) : (
-          <Stat
-            icon="eye"
-            label="Ko'rishlar"
-            value={clothes.data && patterns.data ? [...c, ...p].reduce((s, x) => s + x.views_count, 0) : undefined}
-            sub="kiyim va patternlar"
-          />
-        )}
+        <Stat
+          icon="wallet"
+          label="Shu oy tushum"
+          valueText={orders.data ? formatPrice(paidThisMonth.reduce((s, x) => s + x.total, 0)) : undefined}
+          sub={orders.data && `${paidThisMonth.length} ta to'langan buyurtma`}
+        />
+        <Stat
+          to={user?.role === "SuperAdmin" ? "/users?role=Customer" : undefined}
+          icon="users"
+          label="Xaridorlar"
+          value={customers.data?.length}
+          sub={customers.data && `${customers.data.filter((x) => x.purchasesCount > 0).length} tasida xarid bor`}
+        />
       </div>
 
       <div className={styles.grid}>
-        {/* ---------- e'tibor talab qiladi ---------- */}
-        <Card
-          title="E'tibor talab qiladi"
-          description={partial ? "Oxirgi 100 ta yozuv tahlil qilindi" : "To'liq bo'lmagan mahsulotlar"}
-          flush
-        >
+        <Card title="E'tibor talab qiladi" description="Bajarilishi kerak bo'lgan ishlar" flush>
           {loading ? (
             <div className={styles.cardLoading}>Tekshirilmoqda...</div>
           ) : issues.length === 0 ? (
-            <EmptyState icon="check" title="Hammasi joyida" text="Barcha mahsulotlarda rasm, variant va fayllar bor." compact />
+            <EmptyState icon="check" title="Hammasi joyida" text="Barcha lekalolar to'liq, kutilayotgan buyurtma yo'q." compact />
           ) : (
             <ul className={styles.issues}>
               {issues.map((issue) => (
@@ -197,66 +165,70 @@ export default function DashboardPage() {
           )}
         </Card>
 
-        {/* ---------- eng ko'p ko'rilgan ---------- */}
-        <Card title="Eng ko'p ko'rilgan" description="Saytdagi batafsil sahifa ochilishlari" flush>
+        <Card title="Eng ko'p ko'rilgan" description="Saytdagi lekalo sahifasi ochilishlari" flush>
           {loading ? (
             <div className={styles.cardLoading}>Yuklanmoqda...</div>
           ) : top.length === 0 ? (
             <EmptyState icon="eye" title="Hali ko'rishlar yo'q" compact />
           ) : (
             <ol className={styles.list}>
-              {top.map((x, i) => (
-                <li key={`${x.kind}${x.id}`}>
-                  <Link to={x.to} className={styles.listRow}>
-                    <span className={styles.rank}>{i + 1}</span>
-                    <Thumb src={x.img} size={36} />
-                    <span className={styles.listMain}>
-                      <strong>{x.name}</strong>
-                      <span>{x.kind}</span>
-                    </span>
-                    <span className={styles.views}>
-                      <Icon name="eye" size={14} />
-                      {formatNumber(x.views)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
+              {top.map((x, i) => {
+                const age = refs.ageMap.get(x.ageCategoryId);
+                const gender = age && refs.genderMap.get(age.genderId);
+                return (
+                  <li key={x.id}>
+                    <Link to={`/products/${x.id}`} className={styles.listRow}>
+                      <span className={styles.rank}>{i + 1}</span>
+                      <Thumb src={mainImage(x)} size={36} />
+                      <span className={styles.listMain}>
+                        <strong>{uz(x.name)}</strong>
+                        <span>
+                          {gender ? uz(gender.name) : "—"} · {formatProductPrice(x.price)}
+                        </span>
+                      </span>
+                      <span className={styles.views}>
+                        <Icon name="eye" size={14} />
+                        {formatNumber(x.viewsCount)}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ol>
           )}
         </Card>
       </div>
 
-      {/* ---------- oxirgi qo'shilganlar ---------- */}
-      <Card
-        title="Oxirgi qo'shilganlar"
-        actions={
-          <div className={styles.segment} role="tablist">
-            {(["clothes", "patterns"] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                role="tab"
-                aria-selected={recentTab === k}
-                className={recentTab === k ? styles.segOn : undefined}
-                onClick={() => setRecentTab(k)}
-              >
-                {k === "clothes" ? "Kiyimlar" : "Patternlar"}
-              </button>
-            ))}
-          </div>
-        }
-        flush
-      >
+      <Card title="Oxirgi buyurtmalar" flush>
         {loading ? (
           <div className={styles.cardLoading}>Yuklanmoqda...</div>
+        ) : recent.length === 0 ? (
+          <EmptyState icon="inbox" title="Hali buyurtma yo'q" compact />
         ) : (
-          <RecentList
-            rows={recentTab === "clothes" ? c.slice(0, 6) : p.slice(0, 6)}
-            kind={recentTab}
-          />
+          <ul className={styles.list}>
+            {recent.map((x) => (
+              <li key={x.id}>
+                <Link to={`/orders?open=${x.id}`} className={styles.listRow}>
+                  <Thumb src={x.items[0]?.image ?? undefined} size={40} />
+                  <span className={styles.listMain}>
+                    <strong>
+                      №{x.number} · {x.userName}
+                    </strong>
+                    <span>
+                      {x.items.length} ta lekalo · {formatPrice(x.total)}
+                    </span>
+                  </span>
+                  <span className={styles.recentMeta}>
+                    <OrderStatusBadge status={x.status} />
+                    <span className={styles.time}>{formatRelative(x.createdAt)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
         <div className={styles.cardFooter}>
-          <Link to={recentTab === "clothes" ? "/clothes" : "/patterns"}>
+          <Link to="/orders">
             Hammasini ko'rish <Icon name="chevronRight" size={14} />
           </Link>
         </div>
@@ -265,35 +237,30 @@ export default function DashboardPage() {
   );
 }
 
-function toClothesLink(x: Clothes) {
-  return { id: x.id, name: x.name, to: `/clothes/${x.id}` };
-}
-
-function toPatternLink(x: Pattern) {
-  return { id: x.id, name: x.name, to: `/patterns/${x.id}` };
-}
-
 function Stat({
   to,
   icon,
   label,
   value,
+  valueText,
   sub,
 }: {
   to?: string;
   icon: IconName;
   label: string;
   value?: number;
+  valueText?: string;
   sub?: string | false;
 }) {
+  const shown = valueText ?? (value === undefined ? undefined : formatNumber(value));
   const body = (
     <>
       <span className={styles.statIcon}>
         <Icon name={icon} size={20} />
       </span>
       <span className={styles.statLabel}>{label}</span>
-      <span className={styles.statValue}>
-        {value === undefined ? <span className={styles.statSkeleton} /> : formatNumber(value)}
+      <span className={`${styles.statValue} ${valueText ? styles.statValueText : ""}`}>
+        {shown === undefined ? <span className={styles.statSkeleton} /> : shown}
       </span>
       <span className={styles.statSub}>{sub || " "}</span>
     </>
@@ -337,35 +304,5 @@ function IssueRow({ issue }: { issue: Issue }) {
         </div>
       )}
     </li>
-  );
-}
-
-function RecentList({ rows, kind }: { rows: (Clothes | Pattern)[]; kind: "clothes" | "patterns" }) {
-  if (rows.length === 0) {
-    return <EmptyState icon="inbox" title={kind === "clothes" ? "Hali kiyim yo'q" : "Hali pattern yo'q"} compact />;
-  }
-  return (
-    <ul className={styles.list}>
-      {rows.map((x) => {
-        const img = kind === "clothes" ? clothesMainImage(x as Clothes) : patternPreview(x as Pattern);
-        return (
-          <li key={x.id}>
-            <Link to={`/${kind}/${x.id}`} className={styles.listRow}>
-              <Thumb src={img} size={40} />
-              <span className={styles.listMain}>
-                <strong>{x.name}</strong>
-                <span>
-                  {x.gender.name} · {x.season.name}
-                </span>
-              </span>
-              <span className={styles.recentMeta}>
-                <StatusBadge active={x.is_active} />
-                <span className={styles.time}>{formatRelative(x.created_at)}</span>
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
   );
 }

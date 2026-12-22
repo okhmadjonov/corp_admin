@@ -1,12 +1,10 @@
 import { Icon } from "@/components/Icon/Icon";
-import { mediaUrl } from "@/utils/media";
 import styles from "./ImageGrid.module.scss";
 
 export interface GridImage {
-  id: number;
+  id: string;
   url: string;
-  thumb_url: string | null;
-  is_main: boolean;
+  isMain: boolean;
 }
 
 interface Props {
@@ -14,7 +12,7 @@ interface Props {
   onMakeMain: (img: GridImage) => void;
   onDelete: (img: GridImage) => void;
   /** qaysi rasm ustida amal bajarilmoqda */
-  busyId?: number;
+  busyId?: string;
 }
 
 /** Rasmlar to'ri: asosiy belgisi, ustiga kelganda amallar (telefonda doim ko'rinadi) */
@@ -23,9 +21,9 @@ export function ImageGrid({ images, onMakeMain, onDelete, busyId }: Props) {
     <ul className={styles.grid}>
       {images.map((img) => (
         <li key={img.id} className={`${styles.item} ${busyId === img.id ? styles.busy : ""}`}>
-          <img src={mediaUrl(img.thumb_url ?? img.url)} alt="" loading="lazy" decoding="async" />
+          <img src={img.url} alt="" loading="lazy" decoding="async" />
 
-          {img.is_main && (
+          {img.isMain && (
             <span className={styles.main}>
               <Icon name="star" size={12} strokeWidth={2.2} />
               Asosiy
@@ -33,7 +31,7 @@ export function ImageGrid({ images, onMakeMain, onDelete, busyId }: Props) {
           )}
 
           <div className={styles.actions}>
-            {!img.is_main && (
+            {!img.isMain && (
               <button
                 type="button"
                 className={styles.action}
@@ -47,7 +45,7 @@ export function ImageGrid({ images, onMakeMain, onDelete, busyId }: Props) {
             )}
             <a
               className={styles.action}
-              href={mediaUrl(img.url)}
+              href={img.url}
               target="_blank"
               rel="noreferrer"
               title="To'liq o'lchamda ochish"

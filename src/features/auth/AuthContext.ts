@@ -1,11 +1,11 @@
-import { createContext } from 'react'
-import type { User } from '@/types/auth'
+import { createContext } from "react";
+import type { User } from "@/types/domain";
 
 export interface AuthContextValue {
-  user: User | null
-  loading: boolean
-  login: (login: string, password: string) => Promise<void>
-  logout: () => Promise<void>
+  user: User | null;
+  loading: boolean;
+  login: (phone: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
 }
 
-export const AuthContext = createContext<AuthContextValue | null>(null)
+export const AuthContext = createContext<AuthContextValue | null>(null);

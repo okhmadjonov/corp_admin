@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Icon, type IconName } from "@/components/Icon/Icon";
 import { Menu } from "@/components/Menu/Menu";
 import { useAuth } from "@/features/auth/useAuth";
-import { usePendingCount } from "@/features/downloads/usePendingCount";
-import type { RoleName } from "@/types/auth";
+import { LogoMark } from "@/components/Logo/Logo";
+import { ordersApi } from "@/api/orders";
+import { resetDb } from "@/api/mock/db";
+import type { RoleName } from "@/types/domain";
+import { formatPhone } from "@/utils/format";
 import { ROLE_LABELS } from "@/utils/roles";
 import { siteUrl } from "@/utils/site";
 import { prefs, useTheme } from "@/utils/useTheme";
-import logoWhite from "@/assets/logo-white.svg";
-import icon from "@/assets/icon-white.svg";
 import styles from "./AdminLayout.module.scss";
 
 interface NavItem {
@@ -20,7 +22,7 @@ interface NavItem {
   end?: boolean;
   roles?: RoleName[];
   /** yonida sanoq (masalan, kutilayotgan so'rovlar) */
-  counter?: "pendingDownloads";
+  counter?: "pendingOrders";
 }
 
 const NAV: { title: string; items: NavItem[] }[] = [
@@ -31,20 +33,20 @@ const NAV: { title: string; items: NavItem[] }[] = [
   {
     title: "Katalog",
     items: [
-      { to: "/clothes", label: "Kiyimlar", icon: "shirt" },
-      { to: "/patterns", label: "Patternlar", icon: "scissors" },
-      { to: "/categories", label: "Kategoriyalar", icon: "tags" },
+      { to: "/products", label: "Lekalolar", icon: "scissors" },
+      { to: "/references", label: "Ma'lumotnomalar", icon: "layers" },
     ],
   },
   {
-    title: "So'rovlar",
+    title: "Savdo",
     items: [
-      { to: "/downloads", label: "Yuklab olish", icon: "download", counter: "pendingDownloads" },
+      { to: "/orders", label: "Buyurtmalar", icon: "receipt", counter: "pendingOrders" },
+      { to: "/purchases", label: "Xaridlar", icon: "gift" },
     ],
   },
   {
     title: "Tizim",
-    items: [{ to: "/users", label: "Foydalanuvchilar", icon: "users", roles: ["super_admin"] }],
+    items: [{ to: "/users", label: "Foydalanuvchilar", icon: "users", roles: ["SuperAdmin"] }],
   },
 ];
 
@@ -53,7 +55,13 @@ const COLLAPSE_KEY = "admin-sidebar-collapsed";
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
-  const pendingDownloads = usePendingCount();
+  const qc = useQueryClient();
+  const { data: counts } = useQuery({
+    queryKey: ["orders", "counts"],
+    queryFn: ordersApi.counts,
+    refetchInterval: 60_000,
+  });
+  const pendingOrders = counts?.Pending ?? 0;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -85,7 +93,7 @@ export default function AdminLayout() {
 
   const sections = NAV.map((s) => ({
     ...s,
-    items: s.items.filter((i) => !i.roles || (user && i.roles.includes(user.role.name))),
+    items: s.items.filter((i) => !i.roles || (user && i.roles.includes(user.role))),
   })).filter((s) => s.items.length > 0);
 
   const site = siteUrl();
@@ -99,8 +107,13 @@ export default function AdminLayout() {
       {/* ---------- yon panel ---------- */}
       <aside className={`${styles.sidebar} ${drawer ? styles.open : ""}`} aria-label="Asosiy menyu">
         <div className={styles.brand}>
-          <img src={logoWhite} alt="sololearn.uz" className={styles.logoFull} />
-          <img src={icon} alt="sololearn.uz" className={styles.logoIcon} />
+          <span className={styles.logo}>
+            <LogoMark size={34} />
+            <span className={styles.logoFull}>
+              <strong>D&amp;S</strong>
+              <span>Admin panel</span>
+            </span>
+          </span>
           <button
             type="button"
             className={styles.drawerClose}
@@ -125,9 +138,9 @@ export default function AdminLayout() {
                 >
                   <Icon name={item.icon} size={18} />
                   <span className={styles.linkText}>{item.label}</span>
-                  {item.counter === "pendingDownloads" && pendingDownloads > 0 && (
-                    <span className={styles.counter} aria-label={`${pendingDownloads} ta yangi so'rov`}>
-                      {pendingDownloads > 99 ? "99+" : pendingDownloads}
+                  {item.counter === "pendingOrders" && pendingOrders > 0 && (
+                    <span className={styles.counter} aria-label={`${pendingOrders} ta kutilayotgan buyurtma`}>
+                      {pendingOrders > 99 ? "99+" : pendingOrders}
                     </span>
                   )}
                 </NavLink>
@@ -187,8 +200,8 @@ export default function AdminLayout() {
               </>
             }
             items={[
-              { label: "Yangi kiyim", icon: "shirt", onSelect: () => navigate("/clothes/new") },
-              { label: "Yangi pattern", icon: "scissors", onSelect: () => navigate("/patterns/new") },
+              { label: "Yangi lekalo", icon: "scissors", onSelect: () => navigate("/products/new") },
+              { label: "Lekalo sovg'a qilish", icon: "gift", onSelect: () => navigate("/purchases?grant=1") },
             ]}
           />
 
@@ -208,19 +221,19 @@ export default function AdminLayout() {
               triggerClassName={styles.userBtn}
               trigger={
                 <>
-                  <Avatar name={user.full_name} size={30} />
+                  <Avatar name={user.fullName} size={30} />
                   <span className={styles.userText}>
-                    <strong>{user.full_name}</strong>
-                    <span>{ROLE_LABELS[user.role.name]}</span>
+                    <strong>{user.fullName}</strong>
+                    <span>{ROLE_LABELS[user.role]}</span>
                   </span>
                   <Icon name="chevronDown" size={16} className={styles.userChevron} />
                 </>
               }
               header={
                 <div className={styles.menuUser}>
-                  <strong>{user.full_name}</strong>
+                  <strong>{user.fullName}</strong>
                   <span>
-                    @{user.login} · {ROLE_LABELS[user.role.name]}
+                    {formatPhone(user.phoneNumber)} · {ROLE_LABELS[user.role]}
                   </span>
                 </div>
               }
@@ -228,6 +241,16 @@ export default function AdminLayout() {
                 ...(site
                   ? [{ label: "Saytni ochish", icon: "external" as const, onSelect: () => window.open(site, "_blank") }]
                   : []),
+                {
+                  label: "Demo ma'lumotni tiklash",
+                  icon: "refresh",
+                  onSelect: () => {
+                    if (!window.confirm("Barcha demo o'zgarishlar o'chib, boshlang'ich holat tiklanadi. Davom etasizmi?")) return;
+                    resetDb();
+                    qc.clear();
+                    window.location.reload();
+                  },
+                },
                 { label: "Chiqish", icon: "logout", danger: true, onSelect: logout },
               ]}
             />

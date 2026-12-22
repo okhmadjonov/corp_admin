@@ -84,17 +84,38 @@
   border-bottom: 1px solid var(--sidebar-border);
 }
 
-.logoFull {
-  display: block;
-  height: 30px;
-  width: auto;
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  svg {
+    display: block;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
+    border-radius: 12px;
+  }
 }
 
-.logoIcon {
-  display: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+.logoFull {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #fff;
+  }
+
+  span {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--sidebar-muted);
+  }
 }
 
 .drawerClose {
@@ -240,10 +261,6 @@
     .groupTitle,
     .linkText {
       display: none;
-    }
-
-    .logoIcon {
-      display: block;
     }
 
     .brand {

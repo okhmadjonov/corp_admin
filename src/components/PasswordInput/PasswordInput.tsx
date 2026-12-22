@@ -13,7 +13,9 @@ const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
 
 function randomPassword(length = 12) {
   const bytes = crypto.getRandomValues(new Uint32Array(length));
-  return Array.from(bytes, (b) => CHARS[b % CHARS.length]).join("");
+  const pass = Array.from(bytes, (b) => CHARS[b % CHARS.length]).join("");
+  // backend talabi: kamida bitta raqam
+  return /\d/.test(pass) ? pass : pass.slice(0, -1) + String(bytes[0] % 8 + 2);
 }
 
 export function PasswordInput({ value, onChange, generator, ...rest }: Props) {

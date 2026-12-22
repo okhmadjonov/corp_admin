@@ -31,17 +31,6 @@ export function formatRelative(iso: string): string {
   return formatDate(iso);
 }
 
-/** Variantlar narxlari oralig'i: "120 000 – 180 000 so'm" */
-export function formatPriceRange(prices: (string | number)[]): string | null {
-  if (prices.length === 0) return null;
-  const nums = prices.map(Number);
-  const min = Math.min(...nums);
-  const max = Math.max(...nums);
-  return min === max
-    ? formatPrice(min)
-    : `${min.toLocaleString("ru-RU")} – ${max.toLocaleString("ru-RU")} so'm`;
-}
-
 const WEEKDAYS = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
 const MONTHS = [
   "yanvar", "fevral", "mart", "aprel", "may", "iyun",
@@ -51,4 +40,36 @@ const MONTHS = [
 /** "Seshanba, 1-dekabr" (brauzerlarda uz-UZ lokali to'liq emas — qo'lda) */
 export function formatLongDate(date = new Date()): string {
   return `${WEEKDAYS[date.getDay()]}, ${date.getDate()}-${MONTHS[date.getMonth()]}`;
+}
+
+/** 0 bo'lsa "Tekin" */
+export function formatProductPrice(value: number): string {
+  return value === 0 ? "Tekin" : formatPrice(value);
+}
+
+/** "998901234567" -> "+998 90 123 45 67" */
+export function formatPhone(phone: string): string {
+  const d = phone.replace(/\D/g, "");
+  if (d.length !== 12) return phone;
+  return `+${d.slice(0, 3)} ${d.slice(3, 5)} ${d.slice(5, 8)} ${d.slice(8, 10)} ${d.slice(10)}`;
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/** Oylarda saqlangan yosh: 18 -> "1,5 yosh", 6 -> "6 oy" */
+export function formatAgeMonths(months: number): string {
+  if (months < 12) return `${months} oy`;
+  const years = months / 12;
+  return `${Number.isInteger(years) ? years : years.toFixed(1).replace(".", ",")} yosh`;
+}
+
+/** Yosh oralig'i: (36, 60) -> "3–5 yosh", (0, 12) -> "0–12 oy", (6, 24) -> "6 oy – 2 yosh" */
+export function formatAgeRange(min: number, max: number): string {
+  if (min % 12 === 0 && max % 12 === 0 && min >= 12) return `${min / 12}–${max / 12} yosh`;
+  if (max <= 12) return `${min}–${max} oy`;
+  return `${formatAgeMonths(min)} – ${formatAgeMonths(max)}`;
 }

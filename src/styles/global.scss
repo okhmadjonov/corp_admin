@@ -5,21 +5,21 @@
 :root {
   color-scheme: light;
 
-  // Asosiy rang — saytdagi (corp_front) qora: #111111
-  --bg: #f6f6f4;
+  // Asosiy rang — saytdagi (corp_front) burgundy: #7b1e3a
+  --bg: #f7f5f4;
   --surface: #ffffff;
-  --surface-2: #fafaf8;
-  --surface-3: #f0f0ed;
-  --border: #e5e5e0;
-  --border-strong: #cfcfc8;
+  --surface-2: #faf9f8;
+  --surface-3: #f1eeec;
+  --border: #ebe7e5;
+  --border-strong: #d6d0cd;
 
-  --text: #111111;
-  --text-2: #3d3d3d;
-  --muted: #6b7280;
+  --text: #1c1917;
+  --text-2: #44403c;
+  --muted: #78716c;
 
-  --primary: #111111;
-  --primary-hover: #333333;
-  --primary-soft: rgb(17 17 17 / 7%);
+  --primary: #7b1e3a;
+  --primary-hover: #641730;
+  --primary-soft: rgb(123 30 58 / 8%);
   --on-primary: #ffffff;
 
   --danger: #d6180a;
@@ -32,12 +32,12 @@
   --violet: #6d4fe0;
   --violet-soft: color-mix(in srgb, var(--violet) 12%, transparent);
 
-  --sidebar-bg: #111111;
-  --sidebar-text: #d4d4d4;
-  --sidebar-muted: #8a8a8a;
-  --sidebar-hover: #1c1c1c;
-  --sidebar-active: #262626;
-  --sidebar-border: #222222;
+  --sidebar-bg: #2a0d17;
+  --sidebar-text: #eadde1;
+  --sidebar-muted: #b0939c;
+  --sidebar-hover: #3a1522;
+  --sidebar-active: #4d1c2e;
+  --sidebar-border: #3a1522;
   --sidebar-accent: #ffffff;
 
   --radius-sm: 6px;
@@ -47,47 +47,48 @@
   --shadow-sm: 0 1px 2px rgb(17 17 17 / 6%);
   --shadow: 0 1px 3px rgb(17 17 17 / 8%), 0 1px 2px rgb(17 17 17 / 4%);
   --shadow-lg: 0 16px 40px -8px rgb(17 17 17 / 22%), 0 4px 8px -4px rgb(17 17 17 / 8%);
-  --focus-ring: 0 0 0 3px rgb(17 17 17 / 18%);
-  --overlay: rgb(17 17 17 / 55%);
+  --focus-ring: 0 0 0 3px rgb(123 30 58 / 22%);
+  --overlay: rgb(28 12 18 / 55%);
 
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
   --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0a0a0a;
-  --surface: #141414;
-  --surface-2: #1a1a1a;
-  --surface-3: #222222;
-  --border: #2a2a2a;
-  --border-strong: #3a3a3a;
+  --bg: #0e0a0b;
+  --surface: #171113;
+  --surface-2: #1d1517;
+  --surface-3: #261b1f;
+  --border: #2e2226;
+  --border-strong: #3f2f34;
 
   --text: #f2f2f2;
   --text-2: #c8c8c8;
   --muted: #8f8f8f;
 
-  // qora fonda asosiy tugmalar oq
-  --primary: #f2f2f2;
-  --primary-hover: #ffffff;
-  --primary-soft: rgb(255 255 255 / 9%);
-  --on-primary: #111111;
+  // qorong'i fonda asosiy rang ochroq burgundy
+  --primary: #e7a1b5;
+  --primary-hover: #f2bccb;
+  --primary-soft: rgb(231 161 181 / 12%);
+  --on-primary: #2a0d17;
   --danger: #f0503d;
   --danger-hover: #f46a59;
   --success: #2fbf7a;
   --warning: #f09a3e;
   --violet: #9a83f5;
 
-  --sidebar-bg: #111111;
-  --sidebar-hover: #1c1c1c;
-  --sidebar-active: #262626;
-  --sidebar-border: #1f1f1f;
+  --sidebar-bg: #1a0910;
+  --sidebar-hover: #2a1019;
+  --sidebar-active: #3a1624;
+  --sidebar-border: #2a1019;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
   --shadow: 0 1px 3px rgb(0 0 0 / 40%);
   --shadow-lg: 0 18px 48px -8px rgb(0 0 0 / 60%);
-  --focus-ring: 0 0 0 3px rgb(255 255 255 / 22%);
+  --focus-ring: 0 0 0 3px rgb(231 161 181 / 28%);
   --overlay: rgb(0 0 0 / 65%);
 }
 

@@ -44,7 +44,7 @@ export function MetaCard({
   views,
   extra,
 }: {
-  id: number;
+  id: string;
   slug: string;
   createdAt: string;
   views: number;
@@ -67,7 +67,7 @@ export function MetaCard({
       <dl className={styles.meta}>
         <div>
           <dt>ID</dt>
-          <dd className="num">#{id}</dd>
+          <dd><code className={styles.slug} title={id}>{id.slice(0, 8)}…</code></dd>
         </div>
         <div>
           <dt>Slug</dt>
@@ -97,7 +97,7 @@ export function MetaCard({
   );
 }
 
-/** Bog'langan yozuvlar ro'yxati (kiyim ↔ pattern) */
+/** Bog'langan yozuvlar ro'yxati  */
 export function LinksCard({
   title,
   items,
@@ -105,8 +105,8 @@ export function LinksCard({
   empty,
 }: {
   title: string;
-  items: { id: number; name: string }[];
-  to: (id: number) => string;
+  items: { id: string; name: string }[];
+  to: (id: string) => string;
   empty: string;
 }) {
   return (

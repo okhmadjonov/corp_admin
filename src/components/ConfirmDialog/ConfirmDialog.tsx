@@ -13,6 +13,8 @@ interface Props {
   /** qo'shimcha ogohlantirish (kichik matn) */
   note?: ReactNode;
   confirmLabel?: string;
+  /** "primary" — xavfsiz tasdiqlash (masalan, to'landi deb belgilash) */
+  tone?: "danger" | "primary";
   pending?: boolean;
   error?: string;
   onConfirm: () => void;
@@ -26,6 +28,7 @@ export function ConfirmDialog({
   message,
   note,
   confirmLabel = "O'chirish",
+  tone = "danger",
   pending,
   error,
   onConfirm,
@@ -47,7 +50,7 @@ export function ConfirmDialog({
         <Button variant="secondary" onClick={onClose} disabled={pending}>
           Bekor qilish
         </Button>
-        <Button variant="danger" icon="trash" loading={pending} onClick={onConfirm} autoFocus>
+        <Button variant={tone} icon={tone === "danger" ? "trash" : "check"} loading={pending} onClick={onConfirm} autoFocus>
           {confirmLabel}
         </Button>
       </div>
