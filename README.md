@@ -9,22 +9,30 @@ D&S lekalolar do'konining admin paneli:
 
 Backend: [corp_dotnet_backend](https://github.com/okhmadjonov/corp_dotnet_backend) (.NET, port 8001).
 
-## Demo rejim (hozir)
+## Ish rejimlari: live va demo
 
-Backend endpoint'lari tayyor bo'lguncha panel **soxta ma'lumot** bilan ishlaydi:
-- Ma'lumotlar `src/api/mock/` papkasida yaratiladi va brauzerning `localStorage`'ida saqlanadi.
-- Ularni profil menyusidagi "Demo ma'lumotni tiklash" bilan boshlang'ich holatga qaytarasiz.
+Sahifa ochilganda panel `VITE_API_URL/health` ni tekshiradi (2,5 soniya kutadi):
 
-Demo akkauntlar login sahifasida ko'rsatilgan: Super admin va Operator.
+| Rejim | Qachon | Ma'lumot |
+|---|---|---|
+| **live** | backend javob berdi | hammasi .NET API'dan (`src/api/live/`), login backend'dagi akkaunt bilan |
+| **demo** | backend topilmadi yoki `VITE_DEMO=true` | soxta ma'lumot (`src/api/mock/`), brauzerning `localStorage`'ida |
 
-`src/api/*.ts` modullaridagi funksiyalar .NET API'ga mos (Guid id, `...Translate` jadvallari, `OrderStatus`, `PurchaseSource`). Real API'ga o'tishda faqat shu modullarning ichki qismi almashtiriladi, sahifalar o'zgarmaydi.
+- Demo rejimda yuqorida sariq banner chiqadi, login sahifasida demo akkauntlar ko'rsatiladi
+  (Super admin `998901234567` / `admin123`, Operator `998907654321` / `operator1`).
+- "Demo ma'lumotni tiklash" (profil menyusi) demo bazani boshlang'ich holatga qaytaradi.
+- Backend keyin yoqilsa — "Qayta ulanish" yoki sahifani yangilash yetarli.
+
+Sahifalar faqat `src/api/*.ts` ni chaqiradi; u rejimga qarab `live/` yoki `mock/` ga yo'naltiradi
+(ikkalasi bir xil interfeysda). Live rejimda access token xotirada, refresh token httpOnly cookie'da (`X-App: admin`),
+401 kelsa bir marta `/auth/refresh` qilinadi.
 
 ## Ishga tushirish
 
 ```bash
 npm install
 cp .env.example .env      # VITE_API_URL=http://localhost:8001, VITE_SITE_URL=http://localhost:8000
-npm run dev               # http://localhost:5000
+npm run dev               # http://localhost:5000 (backend CORS ro'yxatida shu manzil bo'lsin)
 ```
 
 ## Buyruqlar

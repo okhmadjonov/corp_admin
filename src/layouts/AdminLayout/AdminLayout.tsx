@@ -8,6 +8,7 @@ import { useAuth } from "@/features/auth/useAuth";
 import { LogoMark } from "@/components/Logo/Logo";
 import { ordersApi } from "@/api/orders";
 import { resetDb } from "@/api/mock/db";
+import { isDemo } from "@/api/mode";
 import type { RoleName } from "@/types/domain";
 import { formatPhone } from "@/utils/format";
 import { ROLE_LABELS } from "@/utils/roles";
@@ -241,21 +242,37 @@ export default function AdminLayout() {
                 ...(site
                   ? [{ label: "Saytni ochish", icon: "external" as const, onSelect: () => window.open(site, "_blank") }]
                   : []),
-                {
-                  label: "Demo ma'lumotni tiklash",
-                  icon: "refresh",
-                  onSelect: () => {
-                    if (!window.confirm("Barcha demo o'zgarishlar o'chib, boshlang'ich holat tiklanadi. Davom etasizmi?")) return;
-                    resetDb();
-                    qc.clear();
-                    window.location.reload();
-                  },
-                },
+                ...(isDemo()
+                  ? [
+                      {
+                        label: "Demo ma'lumotni tiklash",
+                        icon: "refresh" as const,
+                        onSelect: () => {
+                          if (!window.confirm("Barcha demo o'zgarishlar o'chib, boshlang'ich holat tiklanadi. Davom etasizmi?")) return;
+                          resetDb();
+                          qc.clear();
+                          window.location.reload();
+                        },
+                      },
+                    ]
+                  : []),
                 { label: "Chiqish", icon: "logout", danger: true, onSelect: logout },
               ]}
             />
           )}
         </header>
+
+        {isDemo() && (
+          <div className={styles.demoBar} role="status">
+            <Icon name="info" size={15} />
+            <span>
+              <b>Demo rejim:</b> server topilmadi — soxta ma'lumotlar, o'zgarishlar faqat shu brauzerda saqlanadi.
+            </span>
+            <button type="button" onClick={() => window.location.reload()}>
+              Qayta ulanish
+            </button>
+          </div>
+        )}
 
         <main id="main" className={styles.content} tabIndex={-1}>
           <Outlet />

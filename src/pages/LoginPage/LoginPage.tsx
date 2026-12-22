@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { DEMO_ACCOUNTS } from "@/api/mock/db";
+import { isDemo } from "@/api/mode";
 import { FullPageLoader } from "@/components/FullPageLoader/FullPageLoader";
 import { Icon } from "@/components/Icon/Icon";
 import { LogoMark } from "@/components/Logo/Logo";
@@ -144,10 +145,11 @@ export default function LoginPage() {
             {submitting ? "Kirilmoqda..." : "Kirish"}
           </button>
 
+          {isDemo() && (
           <div className={styles.demo}>
             <span className={styles.demoTitle}>
               <Icon name="info" size={15} />
-              Demo rejim — backend ulanguncha soxta ma'lumotlar
+              Demo rejim — server topilmadi, soxta ma'lumotlar bilan ishlaydi
             </span>
             {DEMO_ACCOUNTS.map((a) => (
               <button key={a.phone} type="button" className={styles.demoBtn} onClick={() => fillDemo(a.phone, a.password)}>
@@ -159,6 +161,7 @@ export default function LoginPage() {
               </button>
             ))}
           </div>
+          )}
         </form>
       </main>
     </div>

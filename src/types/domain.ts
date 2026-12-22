@@ -108,6 +108,8 @@ export interface Product {
   purchasesCount: number;
   createdAt: string;
   updatedAt: string | null;
+  /** Live ro'yxatda backend hisoblab beradi (u yerda tarjima lug'ati to'liq kelmaydi) */
+  missingLangs?: Lang[];
 }
 
 export interface ProductInput {
@@ -122,7 +124,7 @@ export interface ProductInput {
   seasonIds: string[];
 }
 
-export type OrderStatus = "Pending" | "Paid" | "Cancelled";
+export type OrderStatus = "Pending" | "Paid" | "Cancelled" | "Failed";
 
 export interface OrderItem {
   productId: string;

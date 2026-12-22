@@ -15,9 +15,9 @@ import { Table, type Column } from "@/components/Table/Table";
 import { Thumb } from "@/components/Thumb/Thumb";
 import { useToast } from "@/components/Toast/toast";
 import { Toolbar } from "@/components/Toolbar/Toolbar";
-import { mainImage } from "@/features/products/helpers";
+import { mainImage, productMissingLangs } from "@/features/products/helpers";
 import { useReferences } from "@/features/references/useReferences";
-import { missingLangs, uz } from "@/i18n/text";
+import { uz } from "@/i18n/text";
 import { LANGS, LANG_LABELS } from "@/i18n/types";
 import type { Product } from "@/types/domain";
 import { getErrorMessage } from "@/utils/errors";
@@ -150,7 +150,7 @@ export default function ProductsListPage() {
       header: "Tillar",
       hideOnTablet: true,
       render: (r) => {
-        const miss = new Set([...missingLangs(r.name), ...missingLangs(r.description)]);
+        const miss = new Set(productMissingLangs(r));
         return (
           <span className={styles.langs}>
             {LANGS.map((l) => (

@@ -255,13 +255,8 @@ export function resetDb() {
 
 // ---------- umumiy amallar ----------
 
-export class ApiError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
+import { ApiError } from "../errors";
+export { ApiError };
 
 /** Tarmoq kechikishini taqlid qiladi (yuklanish holatlari ko'rinishi uchun) */
 export function delay<T>(value: T, ms = 250 + Math.random() * 250): Promise<T> {

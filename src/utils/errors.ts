@@ -1,4 +1,4 @@
-import { ApiError } from "@/api/mock/db";
+import { ApiError } from "@/api/errors";
 
 export function getErrorMessage(err: unknown, fallback = "Xatolik yuz berdi"): string {
   if (err instanceof ApiError) return err.message;

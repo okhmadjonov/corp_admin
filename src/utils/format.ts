@@ -67,8 +67,12 @@ export function formatAgeMonths(months: number): string {
   return `${Number.isInteger(years) ? years : years.toFixed(1).replace(".", ",")} yosh`;
 }
 
-/** Yosh oralig'i: (36, 60) -> "3–5 yosh", (0, 12) -> "0–12 oy", (6, 24) -> "6 oy – 2 yosh" */
+/** Yuqori chegara yo'q ("50+"): backend'da null, UI'da 1200 oy (100 yosh) va undan katta */
+export const AGE_NO_LIMIT = 1200;
+
+/** Yosh oralig'i: (36, 60) -> "3–5 yosh", (0, 12) -> "0–12 oy", (6, 24) -> "6 oy – 2 yosh", (600, 1200) -> "50+ yosh" */
 export function formatAgeRange(min: number, max: number): string {
+  if (max >= AGE_NO_LIMIT) return min % 12 === 0 && min >= 12 ? `${min / 12}+ yosh` : `${formatAgeMonths(min)} dan katta`;
   if (min % 12 === 0 && max % 12 === 0 && min >= 12) return `${min / 12}–${max / 12} yosh`;
   if (max <= 12) return `${min}–${max} oy`;
   return `${formatAgeMonths(min)} – ${formatAgeMonths(max)}`;
