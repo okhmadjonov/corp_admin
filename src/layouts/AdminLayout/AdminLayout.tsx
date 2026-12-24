@@ -4,6 +4,8 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Icon, type IconName } from "@/components/Icon/Icon";
 import { Menu } from "@/components/Menu/Menu";
+import { Modal } from "@/components/Modal/Modal";
+import { ChangePasswordForm } from "@/features/auth/ChangePasswordForm";
 import { useAuth } from "@/features/auth/useAuth";
 import { LogoMark } from "@/components/Logo/Logo";
 import { ordersApi } from "@/api/orders";
@@ -68,6 +70,7 @@ export default function AdminLayout() {
 
   const [collapsed, setCollapsed] = useState(() => prefs.get(COLLAPSE_KEY) === "1");
   const [drawer, setDrawer] = useState(false); // telefondagi ochiq menyu
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   // sahifa almashsa telefondagi menyu yopiladi (render paytida — effektsiz)
   const [lastPath, setLastPath] = useState(location.pathname);
@@ -256,6 +259,7 @@ export default function AdminLayout() {
                       },
                     ]
                   : []),
+                { label: "Parolni almashtirish", icon: "key", onSelect: () => setPasswordOpen(true) },
                 { label: "Chiqish", icon: "logout", danger: true, onSelect: logout },
               ]}
             />
@@ -278,6 +282,16 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+
+      <Modal
+        open={passwordOpen}
+        title="Parolni almashtirish"
+        description="Boshqa qurilmalardagi kirishlar yopiladi, shu brauzer kirgan holda qoladi."
+        size="sm"
+        onClose={() => setPasswordOpen(false)}
+      >
+        {passwordOpen && <ChangePasswordForm onDone={() => setPasswordOpen(false)} />}
+      </Modal>
     </div>
   );
 }

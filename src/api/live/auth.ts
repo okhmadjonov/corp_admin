@@ -27,6 +27,10 @@ export const authApi: typeof demo = {
     return toUser(data);
   },
 
+  async changePassword(currentPassword, newPassword) {
+    await http.post("/auth/change-password", { currentPassword, newPassword });
+  },
+
   async logout() {
     try {
       await http.post("/auth/logout");
