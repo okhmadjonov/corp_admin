@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 
 export type Theme = "light" | "dark";
 
-const KEY = "admin-theme";
+const KEY = "admin-theme-v2"; // v2: eski saqlangan tanlov e'tiborsiz, hamma yorug' temadan boshlaydi
 
 function current(): Theme {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
